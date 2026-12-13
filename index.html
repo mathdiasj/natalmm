@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Natal M&M — Planejador interativo do nosso date de Natal com filmes, cardápio especial e ideias temáticas do Grinch." />
+  <title>Natal M&M 🎄 | Nosso Date de Natal</title>
+  <link rel="icon" type="image/png" href="img/pngwing.com.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Flocos de neve sutis -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Header Superior -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <button class="brand" data-nav="home" aria-label="Voltar para o início">
+        <img src="img/pngwing.com.png" alt="Grinch Natal M&M" class="brand-avatar" />
+        <div class="brand-text">
+          <span class="brand-title">Natal <span class="accent-red">M&amp;M</span></span>
+          <span class="brand-subtitle">Edição Especial Grinch</span>
+        </div>
+      </button>
+
+      <!-- Navegação Desktop -->
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <button class="nav-link active" data-nav="home">
+          <i data-lucide="sparkles"></i>
+          <span>Início</span>
+        </button>
+        <button class="nav-link" data-nav="movies">
+          <i data-lucide="clapperboard"></i>
+          <span>Filmes</span>
+        </button>
+        <button class="nav-link" data-nav="menu">
+          <i data-lucide="utensils"></i>
+          <span>Cardápio</span>
+        </button>
+        <button class="nav-link" data-nav="ideas">
+          <i data-lucide="gift"></i>
+          <span>Ideias</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="toggle-snow" class="icon-btn" title="Ligar/desligar neve" aria-label="Ligar ou desligar efeito de neve">
+          <i data-lucide="snowflake"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="app-main container">
+    <!-- ==================== VIEW 1: INÍCIO ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-title">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="pulse-dot"></span>
+            <span>Operação Date de Natal 2026</span>
+          </div>
+          <h1 id="home-title" class="hero-title">
+            Bem-vindos ao <span class="text-grinch">Natal</span> <span class="text-red">M&amp;M</span>
+          </h1>
+          <p class="hero-desc">
+            Nosso cantinho para planejar a noite perfeita: maratona de filmes e desenhos,
+            Macarrão Carbonara, Paleta de Tigela e muito clima de Natal (até o Grinch aprovaria!).
+          </p>
+
+          <!-- Contagem Regressiva -->
+          <div class="countdown-box" aria-label="Contagem regressiva para o Natal">
+            <div class="countdown-label">
+              <i data-lucide="calendar-heart"></i>
+              <span id="countdown-heading">Faltam para o Natal</span>
+            </div>
+            <div class="countdown-grid">
+              <div class="count-item">
+                <span id="cd-days" class="count-num">--</span>
+                <span class="count-unit">Dias</span>
+              </div>
+              <div class="count-item">
+                <span id="cd-hours" class="count-num">--</span>
+                <span class="count-unit">Horas</span>
+              </div>
+              <div class="count-item">
+                <span id="cd-mins" class="count-num">--</span>
+                <span class="count-unit">Min</span>
+              </div>
+              <div class="count-item">
+                <span id="cd-secs" class="count-num">--</span>
+                <span class="count-unit">Seg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary" data-nav="movies">
+              <i data-lucide="film"></i>
+              <span>Ver Nossa Maratona</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-open-roulette">
+              <i data-lucide="dices"></i>
+              <span>Sortear Filme</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-glow"></div>
+          <img src="img/Grinch-Clipart-edit-online.png" alt="Grinch fofo do Natal M&M" class="hero-mascot" />
+        </div>
+      </div>
+
+      <!-- Termômetro do Coração do Grinch + Resumo -->
+      <div class="dashboard-grid">
+        <article class="card heart-card">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Progresso do Date</span>
+              <h2 class="card-title">Coração do Grinch ❤️</h2>
+            </div>
+            <span id="grinch-heart-badge" class="status-badge">Tamanho 1x</span>
+          </div>
+          <p id="grinch-heart-msg" class="card-sub">
+            Marquem filmes assistidos, ingredientes prontos e atividades concluídas para fazer o coração crescer 3 tamanhos!
+          </p>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="grinch-progress-bar">
+            <div class="progress-fill" id="grinch-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="stats-mini-grid">
+            <div class="stat-mini">
+              <strong id="stat-movies">0/5</strong>
+              <span>Filmes assistidos</span>
+            </div>
+            <div class="stat-mini">
+              <strong id="stat-menu">0%</strong>
+              <span>Cardápio pronto</span>
+            </div>
+            <div class="stat-mini">
+              <strong id="stat-ideas">0/6</strong>
+              <span>Ideias feitas</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Roleta Rápida -->
+        <article class="card roulette-card">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Indecisos?</span>
+              <h2 class="card-title">Qual filme vamos ver agora?</h2>
+            </div>
+            <i data-lucide="sparkles" class="icon-gold"></i>
+          </div>
+          <div id="roulette-result" class="roulette-display">
+            <img src="img/pngwing.com.png" alt="Grinch" class="roulette-placeholder-img" />
+            <div>
+              <p class="roulette-title">Clique para sortear!</p>
+              <p class="roulette-sub">Escolhemos aleatoriamente entre os filmes que ainda faltam assistir.</p>
+            </div>
+          </div>
+          <div class="roulette-actions">
+            <button id="btn-spin-movie" class="btn btn-red full-width">
+              <i data-lucide="shuffle"></i>
+              <span>Sortear Filme da Noite</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Atalhos Rápidos -->
+      <div class="section-heading">
+        <h2>Explorar o Planejamento</h2>
+      </div>
+      <div class="quick-links-grid">
+        <button class="quick-card" data-nav="movies">
+          <div class="quick-icon bg-grinch"><i data-lucide="clapperboard"></i></div>
+          <div class="quick-info">
+            <h3>Lista de Filmes</h3>
+            <p>5 clássicos + busca na API com capa, nota e briefing</p>
+          </div>
+          <i data-lucide="chevron-right" class="quick-arrow"></i>
+        </button>
+
+        <button class="quick-card" data-nav="menu">
+          <div class="quick-icon bg-red"><i data-lucide="utensils-crossed"></i></div>
+          <div class="quick-info">
+            <h3>Cardápio Especial</h3>
+            <p>Macarrão Carbonara, Paleta de Tigela e bebidas</p>
+          </div>
+          <i data-lucide="chevron-right" class="quick-arrow"></i>
+        </button>
+
+        <button class="quick-card" data-nav="ideas">
+          <div class="quick-icon bg-gold"><i data-lucide="tv"></i></div>
+          <div class="quick-info">
+            <h3>Desenhos &amp; Ideias</h3>
+            <p>Recomendações de animações e roteiro do date</p>
+          </div>
+          <i data-lucide="chevron-right" class="quick-arrow"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FILMES ==================== -->
+    <section id="view-movies" class="view" aria-labelledby="movies-title">
+      <div class="view-banner movies-banner">
+        <div class="banner-text">
+          <span class="eyebrow">Maratona de Natal</span>
+          <h2 id="movies-title">Nossa Lista de Filmes 🎬</h2>
+          <p>Clique em qualquer filme para ver capa, nota, sinopse e prévia. Pesquise abaixo para adicionar mais!</p>
+        </div>
+        <img
+          src="img/AAAABX3CFI4lMWsQS7pbuGEFJPbnSukDBFL_Z-fmQuIRjeY-dV_B1aMPLoZw5l4qCS_DQJ1O-l5xvR-FxHa0KrHg6m8DQJmldUA-E-g.png"
+          alt="Logo O Grinch"
+          class="banner-grinch-logo"
+        />
+      </div>
+
+      <!-- Busca na API de Filmes -->
+      <div class="search-panel card">
+        <label for="movie-search-input" class="search-label">
+          <i data-lucide="search"></i>
+          <span>Adicionar novo filme ou desenho (busca ao vivo na API)</span>
+        </label>
+        <form id="movie-search-form" class="search-bar">
+          <input
+            type="text"
+            id="movie-search-input"
+            placeholder="Ex: Klaus, Shrek, Expresso Polar, Frozen, Harry Potter..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="btn-search-api">
+            <i data-lucide="search"></i>
+            <span>Buscar</span>
+          </button>
+        </form>
+        <div class="quick-search-chips">
+          <span>Sugestões rápidas:</span>
+          <button type="button" class="chip" data-quick-search="O Grinch">O Grinch</button>
+          <button type="button" class="chip" data-quick-search="Expresso Polar">Expresso Polar</button>
+          <button type="button" class="chip" data-quick-search="Frozen">Frozen</button>
+          <button type="button" class="chip" data-quick-search="A Origem dos Guardiões">Guardiões</button>
+          <button type="button" class="chip" data-quick-search="Operação Presente">Operação Presente</button>
+        </div>
+
+        <!-- Resultados da API -->
+        <div id="api-search-status" class="api-status hidden"></div>
+        <div id="api-search-results" class="api-results-grid hidden"></div>
+      </div>
+
+      <!-- Filtros da Lista -->
+      <div class="filter-bar">
+        <div class="filter-pills" role="tablist" aria-label="Filtrar filmes">
+          <button class="filter-pill active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+          <button class="filter-pill" data-filter="unwatched">Falta Ver (<span id="count-unwatched">0</span>)</button>
+          <button class="filter-pill" data-filter="watched">Assistidos (<span id="count-watched">0</span>)</button>
+          <button class="filter-pill" data-filter="favorite">Favoritos ❤️ (<span id="count-fav">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Grid de Filmes do Casal -->
+      <div id="movies-grid" class="movies-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: CARDÁPIO ==================== -->
+    <section id="view-menu" class="view" aria-labelledby="menu-title">
+      <div class="view-banner menu-banner">
+        <div class="banner-text">
+          <span class="eyebrow">Gastronomia M&amp;M</span>
+          <h2 id="menu-title">Nosso Cardápio de Natal 🍝</h2>
+          <p>O jantar oficial do date! Marquem os ingredientes conforme forem comprando ou preparando.</p>
+        </div>
+        <div class="menu-badge-pill">
+          <i data-lucide="chef-hat"></i>
+          <span>Menu Especial</span>
+        </div>
+      </div>
+
+      <div id="menu-courses-grid" class="menu-courses-grid"></div>
+
+      <!-- Bebidas & Extras -->
+      <div class="card extras-card">
+        <div class="card-header-row">
+          <div>
+            <span class="eyebrow">Para Acompanhar a Maratona</span>
+            <h3 class="card-title">Bebidas, Petiscos &amp; Extras 🥂</h3>
+          </div>
+        </div>
+        <div id="menu-extras-list" class="checklist-grid"></div>
+
+        <form id="add-extra-form" class="inline-add-form">
+          <input
+            type="text"
+            id="extra-item-input"
+            placeholder="Adicionar bebida, petisco ou ingrediente extra..."
+            maxlength="80"
+            required
+          />
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            <span>Adicionar</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: IDEIAS & RECOMENDAÇÕES ==================== -->
+    <section id="view-ideas" class="view" aria-labelledby="ideas-title">
+      <div class="view-banner ideas-banner">
+        <div class="banner-text">
+          <span class="eyebrow">Curadoria Natal M&amp;M</span>
+          <h2 id="ideas-title">Recomendações &amp; Desenhos 🎁</h2>
+          <p>Como vocês amam desenhos, separamos animações natalinas perfeitas + ideias criativas para deixar o date inesquecível.</p>
+        </div>
+      </div>
+
+      <!-- Subseção: Desenhos Recomendados -->
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Especial Animações</span>
+          <h3>Desenhos para Assistir no Natal ✨</h3>
+        </div>
+      </div>
+      <div id="recommended-cartoons-grid" class="cartoons-grid"></div>
+
+      <!-- Subseção: O que fazer -->
+      <div class="section-heading mt-lg">
+        <div>
+          <span class="eyebrow">Roteiro do Date</span>
+          <h3>O Que Fazer no Nosso Natal 🎄</h3>
+        </div>
+      </div>
+      <div class="card activities-card">
+        <div id="activities-list" class="activities-list"></div>
+
+        <form id="add-activity-form" class="inline-add-form">
+          <input
+            type="text"
+            id="activity-input"
+            placeholder="Adicionar uma nova ideia para o date..."
+            maxlength="120"
+            required
+          />
+          <button type="submit" class="btn btn-red">
+            <i data-lucide="plus"></i>
+            <span>Incluir Ideia</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer container">
+    <p>Feito com 💚 e ❤️ para o <strong>Natal M&amp;M</strong></p>
+  </footer>
+
+  <!-- Bottom Navigation Bar (Mobile App Experience) -->
+  <nav class="bottom-nav" aria-label="Navegação mobile">
+    <button class="bottom-nav-item active" data-nav="home">
+      <i data-lucide="sparkles"></i>
+      <span>Início</span>
+    </button>
+    <button class="bottom-nav-item" data-nav="movies">
+      <i data-lucide="clapperboard"></i>
+      <span>Filmes</span>
+    </button>
+    <button class="bottom-nav-item" data-nav="menu">
+      <i data-lucide="utensils"></i>
+      <span>Cardápio</span>
+    </button>
+    <button class="bottom-nav-item" data-nav="ideas">
+      <i data-lucide="gift"></i>
+      <span>Ideias</span>
+    </button>
+  </nav>
+
+  <!-- Modal Detalhado do Filme -->
+  <div id="movie-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-movie-title">
+    <div class="modal-sheet">
+      <button id="modal-close" class="modal-close-btn" aria-label="Fechar detalhes do filme">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="modal-hero">
+        <div id="modal-backdrop" class="modal-backdrop"></div>
+        <div class="modal-hero-content">
+          <img id="modal-poster" src="" alt="" class="modal-poster" />
+          <div class="modal-meta">
+            <div class="modal-badges" id="modal-badges"></div>
+            <h2 id="modal-movie-title" class="modal-title"></h2>
+            <p id="modal-movie-info" class="modal-info-line"></p>
+            <div class="modal-rating-row">
+              <div class="imdb-pill">
+                <i data-lucide="star"></i>
+                <span id="modal-rating">8.0</span>
+                <small>/ 10</small>
+              </div>
+              <div class="couple-rating" aria-label="Nota M&M">
+                <span>Nota M&amp;M:</span>
+                <div id="modal-couple-stars" class="stars-input"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <h3>Briefing &amp; Sinopse</h3>
+          <p id="modal-synopsis" class="modal-synopsis"></p>
+        </div>
+
+        <div id="modal-preview-wrap" class="modal-section hidden">
+          <h3>Prévia do Trailer (API)</h3>
+          <video id="modal-preview-video" class="preview-video" controls playsinline preload="none"></video>
+        </div>
+
+        <div class="modal-actions-grid">
+          <button id="modal-btn-watched" class="btn btn-primary">
+            <i data-lucide="check-circle-2"></i>
+            <span>Marcar Assistido</span>
+          </button>
+          <button id="modal-btn-favorite" class="btn btn-secondary">
+            <i data-lucide="heart"></i>
+            <span>Favoritar</span>
+          </button>
+          <a id="modal-btn-youtube" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            <i data-lucide="play"></i>
+            <span>Trailer no YouTube</span>
+          </a>
+          <button id="modal-btn-remove" class="btn btn-danger">
+            <i data-lucide="trash-2"></i>
+            <span>Remover</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
