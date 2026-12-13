@@ -1825,6 +1825,73 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 320);
   });
 
+  // Sugestões ao digitar no formulário manual de filmes
+  let manualSugTimer = null;
+  let manualSugSeq = 0;
+  const manualTitleInput = document.getElementById('manual-movie-title');
+  const manualSugBox = document.getElementById('manual-suggestions');
+
+  manualTitleInput?.addEventListener('input', () => {
+    clearTimeout(manualSugTimer);
+    const val = manualTitleInput.value.trim();
+    if (val.length < 2) {
+      manualSugSeq++;
+      manualSugBox?.classList.add('hidden');
+      return;
+    }
+
+    const reqId = ++manualSugSeq;
+    manualSugTimer = setTimeout(async () => {
+      try {
+        const items = await fetchMoviesFromApi(val, 5);
+        if (reqId !== manualSugSeq || !manualSugBox) return;
+        if (!items.length) {
+          manualSugBox.classList.add('hidden');
+          return;
+        }
+        manualSugBox.innerHTML = items
+          .map(
+            (m, i) => `
+            <button type="button" class="manual-sug-item" data-manual-sug="${i}">
+              <img src="${m.poster}" alt="${m.title}" class="manual-sug-poster" referrerpolicy="no-referrer" />
+              <div class="manual-sug-info">
+                <strong>${m.title}</strong>
+                <small>${m.year} • ${m.duration} • ⭐ ${m.rating}</small>
+              </div>
+              <span class="manual-sug-pick">Selecionar ✓</span>
+            </button>
+          `
+          )
+          .join('');
+        manualSugBox.classList.remove('hidden');
+
+        manualSugBox.querySelectorAll('[data-manual-sug]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const picked = items[Number(btn.dataset.manualSug)];
+            if (!picked) return;
+            document.getElementById('manual-movie-title').value = picked.title;
+            document.getElementById('manual-movie-year').value = picked.year;
+            document.getElementById('manual-movie-poster').value = picked.poster.startsWith('http') ? picked.poster : '';
+            document.getElementById('manual-movie-synopsis').value = picked.synopsis;
+            const cb = document.getElementById('manual-movie-cartoon');
+            if (cb) cb.checked = Boolean(picked.isCartoon);
+            manualSugBox.classList.add('hidden');
+            showToast(`"${picked.title}" selecionado! Clique em Adicionar à Lista 🎬`);
+
+            // Tenta buscar sinopse em PT-BR para preencher melhor
+            const ptSyn = await fetchWikiSynopsisPt(picked.title);
+            const synField = document.getElementById('manual-movie-synopsis');
+            if (ptSyn && synField && document.getElementById('manual-movie-title').value === picked.title) {
+              synField.value = ptSyn.slice(0, 260);
+            }
+          });
+        });
+      } catch (_) {
+        manualSugBox?.classList.add('hidden');
+      }
+    }, 300);
+  });
+
   // Adicionar filme manualmente
   document.getElementById('manual-movie-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1850,7 +1917,7 @@ document.addEventListener('DOMContentLoaded', () => {
       year,
       duration: isCartoon ? 'Desenho' : 'Filme',
       genre: isCartoon ? 'Animação • Lista M&M' : 'Filme • Lista M&M',
-      rating: '8.0',
+      rating: guessRating(title),
       isCartoon,
       synopsis,
       poster: posterUrl || createFallbackPoster(title),
@@ -1861,6 +1928,7 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.value = '';
     posterEl.value = '';
     synEl.value = '';
+    manualSugBox?.classList.add('hidden');
     const details = document.getElementById('manual-movie-details');
     if (details) details.open = false;
   });

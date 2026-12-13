@@ -299,9 +299,10 @@
           <summary>✍️ Não achou na busca? Adicionar filme manualmente</summary>
           <form id="manual-movie-form" class="manual-movie-form">
             <div class="manual-row-2">
-              <input type="text" id="manual-movie-title" placeholder="Nome do filme ou desenho *" maxlength="90" required />
+              <input type="text" id="manual-movie-title" placeholder="Nome do filme ou desenho *" maxlength="90" autocomplete="off" required />
               <input type="text" id="manual-movie-year" placeholder="Ano (ex: 2005)" maxlength="10" />
             </div>
+            <div id="manual-suggestions" class="manual-suggestions hidden"></div>
             <input type="url" id="manual-movie-poster" placeholder="Link da capa (opcional — se vazio, criamos uma capa natalina)" />
             <input type="text" id="manual-movie-synopsis" placeholder="Breve descrição ou por que querem assistir (opcional)" maxlength="260" />
             <div class="manual-actions">

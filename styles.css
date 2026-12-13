@@ -2683,3 +2683,73 @@ button {
   height: 16px;
   accent-color: var(--grinch);
 }
+
+
+/* Sugestões ao digitar no formulário manual de filmes */
+.manual-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-pine-deep);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.manual-sug-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid transparent;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.manual-sug-item:hover {
+  border-color: var(--grinch-bright);
+  background: var(--card-bg-2);
+}
+
+.manual-sug-poster {
+  width: 36px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--card-inner);
+}
+
+.manual-sug-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.manual-sug-info strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manual-sug-info small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.manual-sug-pick {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--grinch-bright);
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--grinch-soft);
+  white-space: nowrap;
+}
