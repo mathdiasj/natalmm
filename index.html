@@ -293,6 +293,29 @@
         <!-- Resultados da API -->
         <div id="api-search-status" class="api-status hidden"></div>
         <div id="api-search-results" class="api-results-grid hidden"></div>
+
+        <!-- Adicionar Filme Manualmente -->
+        <details class="manual-movie-box" id="manual-movie-details">
+          <summary>✍️ Não achou na busca? Adicionar filme manualmente</summary>
+          <form id="manual-movie-form" class="manual-movie-form">
+            <div class="manual-row-2">
+              <input type="text" id="manual-movie-title" placeholder="Nome do filme ou desenho *" maxlength="90" required />
+              <input type="text" id="manual-movie-year" placeholder="Ano (ex: 2005)" maxlength="10" />
+            </div>
+            <input type="url" id="manual-movie-poster" placeholder="Link da capa (opcional — se vazio, criamos uma capa natalina)" />
+            <input type="text" id="manual-movie-synopsis" placeholder="Breve descrição ou por que querem assistir (opcional)" maxlength="260" />
+            <div class="manual-actions">
+              <label class="manual-check">
+                <input type="checkbox" id="manual-movie-cartoon" checked />
+                <span>É desenho / animação ✨</span>
+              </label>
+              <button type="submit" class="btn btn-red btn-sm">
+                <i data-lucide="plus"></i>
+                <span>Adicionar à Lista</span>
+              </button>
+            </div>
+          </form>
+        </details>
       </div>
 
       <!-- Filtros da Lista -->

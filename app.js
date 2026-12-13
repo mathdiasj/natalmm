@@ -1252,10 +1252,28 @@ async function handleApiSearch(term) {
     const results = await fetchMoviesFromApi(query, 6);
     if (!results.length) {
       statusEl.innerHTML = `
-        <span>Nenhum filme encontrado para "<strong>${query}</strong>". Tente outro termo ou o nome em inglês.</span>
-        <button type="button" class="chip" id="clear-api-results">Fechar</button>
+        <span>Nenhum filme encontrado na API para "<strong>${query}</strong>".</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="chip" id="quick-manual-add">+ Adicionar "${query}" manualmente</button>
+          <button type="button" class="chip" id="clear-api-results">Fechar</button>
+        </div>
       `;
       document.getElementById('clear-api-results')?.addEventListener('click', clearApiResults);
+      document.getElementById('quick-manual-add')?.addEventListener('click', () => {
+        addMovieToList({
+          id: `manual-${Date.now()}`,
+          title: query,
+          year: 'Natal',
+          duration: 'Filme',
+          genre: 'Adicionado pelo Casal',
+          rating: '8.0',
+          isCartoon: true,
+          synopsis: `Adicionado manualmente por ${getProfileName(getActiveUser())} ${getProfileEmoji(getActiveUser())} para a Maratona Natal M&M!`,
+          poster: createFallbackPoster(query),
+          previewUrl: ''
+        });
+        clearApiResults();
+      });
       return;
     }
 
@@ -1782,6 +1800,46 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const val = document.getElementById('movie-search-input').value;
     handleApiSearch(val);
+  });
+
+  // Adicionar filme manualmente
+  document.getElementById('manual-movie-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById('manual-movie-title');
+    const yearEl = document.getElementById('manual-movie-year');
+    const posterEl = document.getElementById('manual-movie-poster');
+    const synEl = document.getElementById('manual-movie-synopsis');
+    const cartoonEl = document.getElementById('manual-movie-cartoon');
+
+    const title = titleEl.value.trim();
+    if (!title) return;
+
+    const year = yearEl.value.trim() || 'Natal';
+    const posterUrl = posterEl.value.trim();
+    const isCartoon = Boolean(cartoonEl?.checked);
+    const synopsis =
+      synEl.value.trim() ||
+      `Adicionado manualmente por ${getProfileName(getActiveUser())} ${getProfileEmoji(getActiveUser())} para a Maratona Natal M&M!`;
+
+    addMovieToList({
+      id: `manual-${Date.now()}`,
+      title,
+      year,
+      duration: isCartoon ? 'Desenho' : 'Filme',
+      genre: isCartoon ? 'Animação • Lista M&M' : 'Filme • Lista M&M',
+      rating: '8.0',
+      isCartoon,
+      synopsis,
+      poster: posterUrl || createFallbackPoster(title),
+      previewUrl: ''
+    });
+
+    titleEl.value = '';
+    yearEl.value = '';
+    posterEl.value = '';
+    synEl.value = '';
+    const details = document.getElementById('manual-movie-details');
+    if (details) details.open = false;
   });
 
   document.querySelectorAll('[data-quick-search]').forEach((chip) => {

@@ -2605,3 +2605,81 @@ button {
   background: var(--red);
   color: #fff;
 }
+
+
+/* Adicionar Filme Manualmente */
+.manual-movie-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--gold-border);
+}
+
+.manual-movie-box summary {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--gold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.manual-movie-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.manual-movie-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.manual-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .manual-row-2 {
+    grid-template-columns: 2fr 0.7fr;
+  }
+}
+
+.manual-movie-form input[type="text"],
+.manual-movie-form input[type="url"] {
+  background: var(--card-inner);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  outline: none;
+}
+
+.manual-movie-form input:focus {
+  border-color: var(--gold);
+}
+
+.manual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manual-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.manual-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--grinch);
+}
