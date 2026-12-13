@@ -231,6 +231,142 @@ const DEFAULT_MOVIES = [
     watched: false,
     favorite: false,
     coupleRating: 0
+  },
+  {
+    id: 'barbie-cancao-natal-2008',
+    imdbId: 'tt1314715',
+    title: 'Barbie em A Canção de Natal',
+    year: '2008',
+    duration: '1h 16min',
+    genre: 'Animação • Barbie',
+    rating: '6.8',
+    isCartoon: true,
+    synopsis:
+      'Eden Starling é uma cantora famosa da Londres vitoriana que odeia o Natal e obriga todos a trabalharem no feriado — até ser visitada por três espíritos mágicos do Natal que vão transformar seu coração.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BZDc5MzZmODQtNGU0NS00MDU0LWJjNGEtMDk2MGM5MTAyOTcyXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'barbie-natal-perfeito-2011',
+    imdbId: 'tt2091240',
+    title: 'Barbie: Um Natal Perfeito',
+    year: '2011',
+    duration: '1h 14min',
+    genre: 'Animação • Barbie',
+    rating: '6.5',
+    isCartoon: true,
+    synopsis:
+      'Quando uma nevasca desvia o voo de Barbie e suas irmãs rumo a Nova York, elas acabam passando o feriado em uma pousada acolhedora e descobrem que o Natal perfeito é estar perto de quem se ama.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMWM5ZTIyZmQtODUyNS00ZjVhLTliZDgtZTQwM2EzZjJiZjk3XkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'scooby-doo-natal-2012',
+    imdbId: 'tt3328510',
+    title: 'Scooby-Doo! Natal Assombrado',
+    year: '2012',
+    duration: '22min',
+    genre: 'Animação • Especial',
+    rating: '7.0',
+    isCartoon: true,
+    synopsis:
+      'Um boneco de neve sinistro aparece na parada de Natal para assombrar uma loja de brinquedos histórica, e a turma da Mistério S/A precisa desvendar o caso antes da noite de Natal!',
+    poster: 'https://m.media-amazon.com/images/M/MV5BM2U1N2I2YWYtNTVkOS00NjNjLTliMzYtMTgxYmE5MWU5MDYxXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'madagascar-feliz-natal-2009',
+    imdbId: 'tt1526300',
+    title: 'Madagascar: Feliz Natal',
+    year: '2009',
+    duration: '22min',
+    genre: 'Animação • Comédia',
+    rating: '6.8',
+    isCartoon: true,
+    synopsis:
+      'Quando o Papai Noel cai por acidente em Madagascar e perde a memória, Alex, Marty, Melman, Glória e os Pinguins assumem a missão maluca de entregar todos os presentes do mundo!',
+    poster: 'https://m.media-amazon.com/images/M/MV5BYjZmMTNlZDctMDNjNS00YmU3LWJiMGItMWEzOTg2NWU0N2Y0XkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'olaf-frozen-2017',
+    imdbId: 'tt5452780',
+    title: 'Olaf: Em Uma Nova Aventura Congelante',
+    year: '2017',
+    duration: '21min',
+    genre: 'Animação • Disney',
+    rating: '5.8',
+    isCartoon: true,
+    synopsis:
+      'Percebendo que Anna e Elsa não têm tradições natalinas de família, Olaf e a rena Sven saem de porta em porta por Arendelle para reunir as melhores tradições de Natal.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMzRlNWU1NjMtMTY3ZC00MmQxLTk0YWEtNzcxNzI3NjFhNDQzXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'tom-jerry-quebra-nozes-2007',
+    imdbId: 'tt1114698',
+    title: 'Tom e Jerry: Um Conto de Quebra-Nozes',
+    year: '2007',
+    duration: '49min',
+    genre: 'Animação • Clássico',
+    rating: '6.6',
+    isCartoon: true,
+    synopsis:
+      'Numa noite mágica de Natal, Jerry entra em um teatro encantado onde os brinquedos ganham vida — até Tom e sua gangue de gatos invadirem o reino musical.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMjQxNTIxMjgxN15BMl5BanBnXkFtZTgwODg2NzAwNzE@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'kung-fu-panda-natal-2010',
+    imdbId: 'tt1702433',
+    title: 'Kung Fu Panda: Especial de Natal',
+    year: '2010',
+    duration: '26min',
+    genre: 'Animação • DreamWorks',
+    rating: '6.9',
+    isCartoon: true,
+    synopsis:
+      'Po é escolhido para organizar o grande banquete de inverno no Palácio de Jade, mas fica dividido entre cumprir o dever oficial e celebrar a tradição de cozinhar macarrão com seu pai.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BYmIyM2Q1NDktNzg5OS00YzNiLWI1NzktZDJlODA4N2I1YWI1XkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'garfield-natal-1987',
+    imdbId: 'tt0302596',
+    title: 'O Natal do Garfield',
+    year: '1987',
+    duration: '24min',
+    genre: 'Animação • Retrô',
+    rating: '7.6',
+    isCartoon: true,
+    synopsis:
+      'Jon leva Garfield e Odie para passar o Natal na fazenda da família. Entre muita lasanha, presentes e uma descoberta emocionante no celeiro, até o gato mais preguiçoso entra no clima natalino.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BOWM4ZjllMjktMWM3NS00YmM0LTk5NTktY2FhZDM3ZGY0ZGZjXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
   }
 ];
 
@@ -481,7 +617,7 @@ function normalizeState(rawObj) {
     : structuredClone(DEFAULT_MOVIES).map((m) => ({ ...m, himRating: 0, herRating: 0 }));
 
   // Adiciona novos filmes da lista padrão se ainda não existirem (sem perder os que já foram marcados)
-  if (!parsed.catalogVersion || parsed.catalogVersion < 2) {
+  if (!parsed.catalogVersion || parsed.catalogVersion < 3) {
     for (const def of DEFAULT_MOVIES) {
       const exists = movies.some(
         (m) => m.id === def.id || m.title.toLowerCase() === def.title.toLowerCase()
@@ -493,7 +629,7 @@ function normalizeState(rawObj) {
   }
 
   return {
-    catalogVersion: 2,
+    catalogVersion: 3,
     movies,
     courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
     extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
