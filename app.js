@@ -63,9 +63,26 @@ function createFallbackPoster(title, accent = '#7ed957') {
 // Filmes iniciais pedidos no briefing (com capas oficiais IMDb/Amazon)
 const DEFAULT_MOVIES = [
   {
+    id: 'grinch-2000',
+    imdbId: 'tt0170016',
+    title: 'O Grinch (Live-Action)',
+    year: '2000',
+    duration: '1h 44min',
+    genre: 'Comédia • Clássico Live-Action',
+    rating: '6.4',
+    isCartoon: false,
+    synopsis:
+      'O clássico inesquecível estrelado por Jim Carrey! Vivendo isolado nas montanhas com seu cãozinho Max, o Grinch odeia o Natal e decide se disfarçar de Papai Noel para roubar todos os presentes e enfeites de Quemlândia — até conhecer a doce Cindy Lou Quem.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BZDFhMjEwOWItYmYxNy00NjIxLWFiMmUtNjU5ZDFjNzYwY2I2XkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: true,
+    coupleRating: 0
+  },
+  {
     id: 'grinch-2018',
     imdbId: 'tt2709692',
-    title: 'O Grinch',
+    title: 'O Grinch (Animação)',
     year: '2018',
     duration: '1h 25min',
     genre: 'Animação • Comédia',
@@ -647,13 +664,21 @@ function normalizeState(rawObj) {
     : structuredClone(DEFAULT_MOVIES).map((m) => ({ ...m, himRating: 0, herRating: 0 }));
 
   // Adiciona novos filmes da lista padrão se ainda não existirem (sem perder os que já foram marcados)
-  if (!parsed.catalogVersion || parsed.catalogVersion < 3) {
+  if (!parsed.catalogVersion || parsed.catalogVersion < 4) {
+    const g2018 = movies.find((m) => m.id === 'grinch-2018');
+    if (g2018 && g2018.title === 'O Grinch') {
+      g2018.title = 'O Grinch (Animação)';
+    }
     for (const def of DEFAULT_MOVIES) {
       const exists = movies.some(
         (m) => m.id === def.id || m.title.toLowerCase() === def.title.toLowerCase()
       );
       if (!exists) {
-        movies.push({ ...structuredClone(def), himRating: 0, herRating: 0 });
+        if (def.id === 'grinch-2000') {
+          movies.unshift({ ...structuredClone(def), himRating: 0, herRating: 0 });
+        } else {
+          movies.push({ ...structuredClone(def), himRating: 0, herRating: 0 });
+        }
       }
     }
   }
@@ -667,7 +692,7 @@ function normalizeState(rawObj) {
     : generateBingoBoard();
 
   return {
-    catalogVersion: 3,
+    catalogVersion: 4,
     profiles: {
       him: parsed.profiles?.him || 'Matheus',
       her: parsed.profiles?.her || 'Manu'
