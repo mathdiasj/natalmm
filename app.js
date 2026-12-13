@@ -972,10 +972,10 @@ async function fetchMoviesFromApi(term, limit = 6) {
       title: item.l || 'Sem título',
       year,
       duration: typeLabel,
-      genre: isCartoon ? 'Animação • IMDb' : `${typeLabel} • IMDb`,
+      genre: isCartoon ? 'Animação' : typeLabel,
       rating: guessRating(item.l),
       isCartoon,
-      synopsis: `${cast ? cast + ' ' : ''}Adicionado via busca ao vivo na API do IMDb para a Maratona Natal M&M!`,
+      synopsis: `${cast ? cast + ' ' : ''}Adicionado para a Maratona Natal M&M!`,
       poster,
       previewUrl: '',
       watched: false,
@@ -1231,8 +1231,11 @@ function renderMovies() {
 }
 
 // ==========================================================================
-// Busca na API de Filmes (UI)
+// Busca de Filmes com Sugestões ao Vivo (Autocomplete)
 // ==========================================================================
+let liveSearchTimer = null;
+let liveSearchSeq = 0;
+
 async function handleApiSearch(term) {
   const statusEl = document.getElementById('api-search-status');
   const resultsEl = document.getElementById('api-search-results');
@@ -1244,15 +1247,18 @@ async function handleApiSearch(term) {
     return;
   }
 
+  const reqId = ++liveSearchSeq;
   statusEl.classList.remove('hidden');
-  resultsEl.classList.add('hidden');
-  statusEl.innerHTML = `<span>🔎 Buscando "<strong>${query}</strong>" na API de filmes...</span>`;
+  statusEl.innerHTML = `<span>🔎 Procurando "<strong>${query}</strong>"...</span>`;
 
   try {
     const results = await fetchMoviesFromApi(query, 6);
+    if (reqId !== liveSearchSeq) return; // Ignora resposta antiga se o usuário continuou digitando
+
     if (!results.length) {
+      resultsEl.classList.add('hidden');
       statusEl.innerHTML = `
-        <span>Nenhum filme encontrado na API para "<strong>${query}</strong>".</span>
+        <span>Nenhum filme encontrado para "<strong>${query}</strong>".</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="chip" id="quick-manual-add">+ Adicionar "${query}" manualmente</button>
           <button type="button" class="chip" id="clear-api-results">Fechar</button>
@@ -1278,7 +1284,7 @@ async function handleApiSearch(term) {
     }
 
     statusEl.innerHTML = `
-      <span>Encontramos <strong>${results.length}</strong> resultado(s) no IMDb para "${query}":</span>
+      <span>Sugestões para "<strong>${query}</strong>" (${results.length}):</span>
       <button type="button" class="chip" id="clear-api-results">Limpar</button>
     `;
     document.getElementById('clear-api-results')?.addEventListener('click', clearApiResults);
@@ -1331,9 +1337,10 @@ async function handleApiSearch(term) {
       });
     });
   } catch (err) {
+    if (reqId !== liveSearchSeq) return;
     console.error(err);
     statusEl.innerHTML = `
-      <span>Não foi possível consultar a API agora. Verifique sua conexão e tente novamente.</span>
+      <span>Não foi possível buscar agora. Verifique sua conexão e tente novamente.</span>
       <button type="button" class="chip" id="clear-api-results">Fechar</button>
     `;
     document.getElementById('clear-api-results')?.addEventListener('click', clearApiResults);
@@ -1795,11 +1802,27 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(spinMovieRoulette, 250);
   });
 
-  // Busca na API
+  // Busca de filmes (ao enviar e ao digitar com sugestões ao vivo)
+  const searchInput = document.getElementById('movie-search-input');
   document.getElementById('movie-search-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = document.getElementById('movie-search-input').value;
-    handleApiSearch(val);
+    clearTimeout(liveSearchTimer);
+    handleApiSearch(searchInput.value);
+  });
+
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(liveSearchTimer);
+    const val = searchInput.value.trim();
+    if (!val) {
+      liveSearchSeq++;
+      document.getElementById('api-search-status')?.classList.add('hidden');
+      document.getElementById('api-search-results')?.classList.add('hidden');
+      return;
+    }
+    if (val.length < 2) return;
+    liveSearchTimer = setTimeout(() => {
+      handleApiSearch(val);
+    }, 320);
   });
 
   // Adicionar filme manualmente
