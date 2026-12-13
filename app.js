@@ -590,15 +590,45 @@ function generateBingoBoard() {
   return cells;
 }
 
+const DEFAULT_SHOPPING_LIST = [
+  { id: 's1', name: 'Espaguete (massa de grano duro)', qty: '1 pct', category: 'Jantar Carbonara', addedBy: 'him', bought: false, boughtBy: '' },
+  { id: 's2', name: 'Bacon em cubos ou Guanciale', qty: '300g', category: 'Jantar Carbonara', addedBy: 'him', bought: false, boughtBy: '' },
+  { id: 's3', name: 'Ovos frescos (para as gemas)', qty: '1 dz', category: 'Jantar Carbonara', addedBy: 'her', bought: false, boughtBy: '' },
+  { id: 's4', name: 'Queijo Parmesão ou Pecorino', qty: '200g', category: 'Jantar Carbonara', addedBy: 'him', bought: false, boughtBy: '' },
+  { id: 's5', name: 'Paletas / Sorvete para Paleta de Tigela', qty: '1 cx', category: 'Sobremesa Paleta', addedBy: 'her', bought: false, boughtBy: '' },
+  { id: 's6', name: 'Morangos + Leite Condensado / Calda', qty: '1 bdj', category: 'Sobremesa Paleta', addedBy: 'her', bought: false, boughtBy: '' },
+  { id: 's7', name: "M&M's verdes e vermelhos", qty: '2 pct', category: 'Bebidas & Petiscos', addedBy: 'him', bought: false, boughtBy: '' },
+  { id: 's8', name: 'Vinho, espumante ou suco de uva integral', qty: '1 garrafa', category: 'Bebidas & Petiscos', addedBy: 'her', bought: false, boughtBy: '' }
+];
+
+const USER_STORAGE_KEY = 'natal_mm_user_v1';
+
 // ==========================================================================
 // Estado da Aplicação + Sincronização Neon Postgres (/api/state)
 // ==========================================================================
 let state = loadState();
+let currentUser = localStorage.getItem(USER_STORAGE_KEY) || null; // 'him' | 'her'
 let currentFilter = 'all';
+let shoppingFilter = 'all';
+let bingoViewMode = 'mine'; // 'mine' | 'other'
 let activeModalMovieId = null;
 let snowEnabled = true;
 let cloudSaveTimer = null;
 let deferredInstallPrompt = null;
+let isSyncingFromCloud = false;
+
+function getProfileName(who) {
+  const names = state.profiles || { him: 'Matheus', her: 'Manu' };
+  return who === 'her' ? (names.her || 'Manu') : (names.him || 'Matheus');
+}
+
+function getProfileEmoji(who) {
+  return who === 'her' ? '❤️' : '💚';
+}
+
+function getActiveUser() {
+  return currentUser === 'her' ? 'her' : 'him';
+}
 
 function normalizeState(rawObj) {
   const parsed = rawObj || {};
@@ -628,15 +658,29 @@ function normalizeState(rawObj) {
     }
   }
 
+  const existingBoards = parsed.bingoBoards && typeof parsed.bingoBoards === 'object' ? parsed.bingoBoards : {};
+  const himBoard = Array.isArray(existingBoards.him) && existingBoards.him.length === 9
+    ? existingBoards.him
+    : (Array.isArray(parsed.bingoCells) && parsed.bingoCells.length === 9 ? parsed.bingoCells : generateBingoBoard());
+  const herBoard = Array.isArray(existingBoards.her) && existingBoards.her.length === 9
+    ? existingBoards.her
+    : generateBingoBoard();
+
   return {
     catalogVersion: 3,
+    profiles: {
+      him: parsed.profiles?.him || 'Matheus',
+      her: parsed.profiles?.her || 'Manu'
+    },
     movies,
     courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
     extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
     activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES),
     kitchenSteps: Array.isArray(parsed.kitchenSteps) && parsed.kitchenSteps.length ? parsed.kitchenSteps : structuredClone(DEFAULT_KITCHEN_STEPS),
     paletaFlavor: typeof parsed.paletaFlavor === 'string' ? parsed.paletaFlavor : '',
-    bingoCells: Array.isArray(parsed.bingoCells) && parsed.bingoCells.length === 9 ? parsed.bingoCells : generateBingoBoard(),
+    bingoBoards: { him: himBoard, her: herBoard },
+    bingoWinner: parsed.bingoWinner || null,
+    shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : structuredClone(DEFAULT_SHOPPING_LIST),
     recommendedPosters: parsed.recommendedPosters || {}
   };
 }
@@ -676,6 +720,27 @@ function saveState(skipCloud = false) {
   }
 }
 
+async function patchCloud(patch) {
+  saveState(true);
+  if (!canUseCloudApi()) return;
+  try {
+    const res = await fetch('/api/state', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patch, fallbackState: state })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data?.ok && data.state) {
+      state = normalizeState(data.state);
+      saveState(true);
+      renderAll();
+    }
+  } catch (err) {
+    console.warn('Patch Neon falhou, usando fallback local:', err);
+  }
+}
+
 function scheduleCloudSave() {
   setSyncStatus('saving', 'Salvando...');
   clearTimeout(cloudSaveTimer);
@@ -695,28 +760,36 @@ function scheduleCloudSave() {
   }, 450);
 }
 
-async function syncFromCloud() {
-  if (!canUseCloudApi()) {
-    setSyncStatus('offline', 'Local');
+async function syncFromCloud(silent = false) {
+  if (!canUseCloudApi() || isSyncingFromCloud) {
+    if (!canUseCloudApi()) setSyncStatus('offline', 'Local');
     return;
   }
-  setSyncStatus('saving', 'Sincronizando...');
+  isSyncingFromCloud = true;
+  if (!silent) setSyncStatus('saving', 'Sincronizando...');
   try {
     const res = await fetch('/api/state', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data?.ok && data.state) {
+      const prevWinner = state.bingoWinner?.who || null;
       state = normalizeState(data.state);
       saveState(true);
       renderAll();
       setSyncStatus('synced', 'Neon ✓');
+
+      if (!prevWinner && state.bingoWinner && state.bingoWinner.who !== getActiveUser()) {
+        playKitchenBeep();
+        showToast(`🏆 ${state.bingoWinner.name} acabou de fazer BINGO! 🎉`);
+      }
     } else if (data?.ok && data.state === null) {
-      // Primeiro acesso ao banco Neon: envia o estado inicial
       scheduleCloudSave();
     }
   } catch (err) {
-    console.warn('Nao foi possivel carregar do Neon:', err);
+    if (!silent) console.warn('Nao foi possivel carregar do Neon:', err);
     setSyncStatus('offline', 'Local');
+  } finally {
+    isSyncingFromCloud = false;
   }
 }
 
@@ -1328,6 +1401,11 @@ function openMovieModal(movieId, temporaryMovie = null) {
 }
 
 function renderBattleStars(movie) {
+  const lblHim = document.getElementById('modal-label-him');
+  const lblHer = document.getElementById('modal-label-her');
+  if (lblHim) lblHim.textContent = `${getProfileName('him')} 💚:`;
+  if (lblHer) lblHer.textContent = `${getProfileName('her')} ❤️:`;
+
   const renderRow = (elId, field, emoji, label) => {
     const container = document.getElementById(elId);
     if (!container) return;
@@ -1344,17 +1422,19 @@ function renderBattleStars(movie) {
 
     container.querySelectorAll('.star-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        movie[field] = Number(btn.dataset.star);
-        saveState();
+        const rating = Number(btn.dataset.star);
+        movie[field] = rating;
         renderBattleStars(movie);
         renderBattleRanking();
-        showToast(`${label} salva: ${movie[field]}/5 ${emoji}`);
+        renderMovies();
+        patchCloud({ movieRating: { movieId: movie.id, field, rating } });
+        showToast(`${label} salva: ${rating}/5 ${emoji}`);
       });
     });
   };
 
-  renderRow('modal-him-stars', 'himRating', '💚', 'Nota Dele');
-  renderRow('modal-her-stars', 'herRating', '❤️', 'Nota Dela');
+  renderRow('modal-him-stars', 'himRating', '💚', `Nota ${getProfileName('him')}`);
+  renderRow('modal-her-stars', 'herRating', '❤️', `Nota ${getProfileName('her')}`);
 }
 
 function renderBattleRanking() {
@@ -1400,8 +1480,8 @@ function renderBattleRanking() {
           <div class="battle-info">
             <h4>${item.movie.title}</h4>
             <div class="battle-scores">
-              <span>Dele 💚: <strong>${item.him || '-'}</strong>/5</span>
-              <span>Dela ❤️: <strong>${item.her || '-'}</strong>/5${matchTag}</span>
+              <span>${getProfileName('him')} 💚: <strong>${item.him || '-'}</strong>/5</span>
+              <span>${getProfileName('her')} ❤️: <strong>${item.her || '-'}</strong>/5${matchTag}</span>
             </div>
           </div>
           <span class="battle-avg">★ ${item.avg.toFixed(1)}</span>
@@ -1775,22 +1855,40 @@ document.addEventListener('DOMContentLoaded', () => {
   initSnow();
   updateCountdown();
   setInterval(updateCountdown, 1000);
+  initProfileSelector();
+  initShoppingEvents();
   renderAll();
   initKitchenTimer();
   initPwaInstall();
 
-  // Sincronização inicial e ao retornar à aba (Neon Postgres)
+  // Sincronização inicial, periódica (8s) e ao voltar para a aba (Neon Postgres)
   syncFromCloud();
+  setInterval(() => {
+    if (document.visibilityState === 'visible') syncFromCloud(true);
+  }, 8000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncFromCloud();
+    if (document.visibilityState === 'visible') syncFromCloud(true);
   });
 
-  // Nova cartela de Bingo
-  document.getElementById('btn-new-bingo')?.addEventListener('click', () => {
-    state.bingoCells = generateBingoBoard();
-    saveState();
+  // Switcher do Bingo (Minha Cartela vs Espiar Outro)
+  document.getElementById('btn-bingo-mine')?.addEventListener('click', () => {
+    bingoViewMode = 'mine';
     renderBingo();
-    showToast('Nova cartela de Bingo sorteada! 🎄');
+  });
+  document.getElementById('btn-bingo-other')?.addEventListener('click', () => {
+    bingoViewMode = 'other';
+    renderBingo();
+  });
+
+  // Nova rodada de Bingo (gera 2 cartelas diferentes e zera vencedor no Neon)
+  document.getElementById('btn-new-bingo')?.addEventListener('click', () => {
+    const newBoards = { him: generateBingoBoard(), her: generateBingoBoard() };
+    state.bingoBoards = newBoards;
+    state.bingoWinner = null;
+    bingoViewMode = 'mine';
+    renderBingo();
+    patchCloud({ bingoBoards: newBoards, bingoWinner: null });
+    showToast('Nova rodada de Bingo iniciada para os dois! 🎄');
   });
 
   // Salvar sabor da Paleta de Tigela
@@ -1798,22 +1896,246 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const input = document.getElementById('paleta-flavor-input');
     state.paletaFlavor = input.value.trim();
-    saveState();
     renderKitchenMode();
+    patchCloud({ paletaFlavor: state.paletaFlavor });
     showToast('Sabores da Paleta de Tigela salvos! 🍨');
   });
 });
 
 function renderAll() {
+  updateProfileUI();
   renderMovies();
   renderBattleRanking();
   renderMenu();
   renderKitchenMode();
+  renderShoppingList();
   renderBingo();
   renderRecommendedCartoons();
   renderActivities();
   updateDashboardStats();
   refreshIcons();
+}
+
+// ==========================================================================
+// Sistema de Perfil ("Login" simples: Matheus 💚 / Manu ❤️)
+// ==========================================================================
+function openProfileModal() {
+  const modal = document.getElementById('profile-modal');
+  if (!modal) return;
+  updateProfileUI();
+  modal.classList.remove('hidden');
+}
+
+function closeProfileModal() {
+  document.getElementById('profile-modal')?.classList.add('hidden');
+}
+
+function selectProfile(who) {
+  currentUser = who === 'her' ? 'her' : 'him';
+  localStorage.setItem(USER_STORAGE_KEY, currentUser);
+  bingoViewMode = 'mine';
+  closeProfileModal();
+  renderAll();
+  showToast(`Bem-vindo(a), ${getProfileName(currentUser)} ${getProfileEmoji(currentUser)}!`);
+}
+
+function updateProfileUI() {
+  const active = getActiveUser();
+  const hEmoji = document.getElementById('header-profile-emoji');
+  const hName = document.getElementById('header-profile-name');
+  if (hEmoji) hEmoji.textContent = currentUser ? getProfileEmoji(active) : '🎄';
+  if (hName) hName.textContent = currentUser ? getProfileName(active) : 'Quem é?';
+
+  const cHim = document.getElementById('choice-name-him');
+  const cHer = document.getElementById('choice-name-her');
+  if (cHim) cHim.textContent = getProfileName('him');
+  if (cHer) cHer.textContent = getProfileName('her');
+
+  document.querySelectorAll('[data-choose-profile]').forEach((btn) => {
+    btn.classList.toggle('is-selected', btn.dataset.chooseProfile === currentUser);
+  });
+
+  const inHim = document.getElementById('input-name-him');
+  const inHer = document.getElementById('input-name-her');
+  if (inHim && document.activeElement !== inHim) inHim.value = getProfileName('him');
+  if (inHer && document.activeElement !== inHer) inHer.value = getProfileName('her');
+}
+
+function initProfileSelector() {
+  document.getElementById('btn-profile-switch')?.addEventListener('click', openProfileModal);
+
+  document.querySelectorAll('[data-choose-profile]').forEach((btn) => {
+    btn.addEventListener('click', () => selectProfile(btn.dataset.chooseProfile));
+  });
+
+  document.getElementById('profile-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'profile-modal' && currentUser) closeProfileModal();
+  });
+
+  document.getElementById('rename-profiles-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const himVal = document.getElementById('input-name-him').value.trim() || 'Matheus';
+    const herVal = document.getElementById('input-name-her').value.trim() || 'Manu';
+    state.profiles = { him: himVal, her: herVal };
+    updateProfileUI();
+    renderAll();
+    patchCloud({ profiles: state.profiles });
+    showToast(`Nomes atualizados: ${himVal} & ${herVal}! 💚❤️`);
+  });
+
+  // Se ainda não escolheu perfil neste celular, abre o modal de boas-vindas
+  if (!currentUser) {
+    openProfileModal();
+  }
+}
+
+// ==========================================================================
+// Listinha de Compras Compartilhada (Sincronizada via Neon Postgres)
+// ==========================================================================
+function initShoppingEvents() {
+  document.getElementById('shopping-add-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById('shopping-item-name');
+    const qtyEl = document.getElementById('shopping-item-qty');
+    const catEl = document.getElementById('shopping-item-cat');
+    const name = nameEl.value.trim();
+    if (!name) return;
+
+    const item = {
+      id: `shop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      qty: qtyEl.value.trim(),
+      category: catEl.value || 'Outros',
+      addedBy: getActiveUser(),
+      bought: false,
+      boughtBy: ''
+    };
+    state.shoppingList.unshift(item);
+    nameEl.value = '';
+    qtyEl.value = '';
+    renderShoppingList();
+    patchCloud({ shoppingList: state.shoppingList });
+    showToast(`"${name}" adicionado na lista de compras! 🛒`);
+  });
+
+  document.querySelectorAll('.shopping-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      shoppingFilter = btn.dataset.shopFilter;
+      document.querySelectorAll('.shopping-filter').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderShoppingList();
+    });
+  });
+
+  document.getElementById('btn-refresh-shopping')?.addEventListener('click', async () => {
+    await syncFromCloud();
+    showToast('Lista sincronizada! 🔄');
+  });
+}
+
+function renderShoppingList() {
+  const container = document.getElementById('shopping-list-container');
+  if (!container) return;
+
+  const list = state.shoppingList || [];
+  const total = list.length;
+  const boughtCount = list.filter((i) => i.bought).length;
+  const pendingCount = total - boughtCount;
+  const pct = total ? Math.round((boughtCount / total) * 100) : 0;
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setTxt('shop-count-all', total);
+  setTxt('shop-count-pending', pendingCount);
+  setTxt('shop-count-bought', boughtCount);
+  setTxt('shopping-progress-label', `${pct}% comprado`);
+
+  const filtered = list.filter((item) => {
+    if (shoppingFilter === 'pending') return !item.bought;
+    if (shoppingFilter === 'bought') return item.bought;
+    return true;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state">Nenhum item nesta aba da listinha de compras ainda. 🛒</div>`;
+    return;
+  }
+
+  const categories = ['Jantar Carbonara', 'Sobremesa Paleta', 'Bebidas & Petiscos', 'Outros'];
+  const catEmoji = {
+    'Jantar Carbonara': '🍝',
+    'Sobremesa Paleta': '🍨',
+    'Bebidas & Petiscos': '🍿',
+    'Outros': '🎁'
+  };
+
+  const groupsHtml = categories
+    .map((cat) => {
+      const items = filtered.filter((i) => (i.category || 'Outros') === cat);
+      if (!items.length) return '';
+      return `
+        <div class="shopping-cat-card">
+          <h3 class="shopping-cat-title">${catEmoji[cat] || '🎄'} ${cat}</h3>
+          <div class="shopping-items-stack">
+            ${items
+              .map((item) => {
+                const adder = `${getProfileName(item.addedBy)} ${getProfileEmoji(item.addedBy)}`;
+                const buyerInfo = item.bought && item.boughtBy
+                  ? ` • Pegou: ${getProfileName(item.boughtBy)} ${getProfileEmoji(item.boughtBy)}`
+                  : '';
+                return `
+                  <div class="shopping-row ${item.bought ? 'bought' : ''}">
+                    <div class="shop-toggle-area" data-shop-toggle="${item.id}" role="checkbox" aria-checked="${item.bought}" tabindex="0">
+                      <span class="check-box">${item.bought ? '✓' : ''}</span>
+                      <div class="shop-item-info">
+                        <div class="shop-item-title">
+                          <span>${item.name}</span>
+                          ${item.qty ? `<span class="shop-qty-tag">${item.qty}</span>` : ''}
+                        </div>
+                        <p class="shop-item-meta">Adicionado por ${adder}${buyerInfo}</p>
+                      </div>
+                    </div>
+                    <button type="button" class="shop-del-btn" data-shop-del="${item.id}" aria-label="Remover ${item.name}" title="Remover item">✕</button>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = groupsHtml;
+
+  container.querySelectorAll('[data-shop-toggle]').forEach((el) => {
+    const toggle = () => {
+      const item = state.shoppingList.find((i) => i.id === el.dataset.shopToggle);
+      if (!item) return;
+      item.bought = !item.bought;
+      item.boughtBy = item.bought ? getActiveUser() : '';
+      renderShoppingList();
+      patchCloud({ shoppingList: state.shoppingList });
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-shop-del]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.shoppingList = state.shoppingList.filter((i) => i.id !== btn.dataset.shopDel);
+      renderShoppingList();
+      patchCloud({ shoppingList: state.shoppingList });
+      showToast('Item removido da lista de compras.');
+    });
+  });
 }
 
 // ==========================================================================
@@ -1976,15 +2298,40 @@ function hasBingoWin(cells) {
 function renderBingo() {
   const grid = document.getElementById('bingo-grid');
   const winBanner = document.getElementById('bingo-win-banner');
+  const btnMine = document.getElementById('btn-bingo-mine');
+  const btnOther = document.getElementById('btn-bingo-other');
   if (!grid) return;
 
-  const won = hasBingoWin(state.bingoCells);
-  if (winBanner) winBanner.classList.toggle('hidden', !won);
+  const me = getActiveUser();
+  const other = me === 'him' ? 'her' : 'him';
+  const viewingWho = bingoViewMode === 'other' ? other : me;
+  const isReadOnly = viewingWho !== me;
+  const cells = state.bingoBoards?.[viewingWho] || generateBingoBoard();
 
-  grid.innerHTML = state.bingoCells
+  if (btnMine) {
+    btnMine.classList.toggle('active', bingoViewMode === 'mine');
+    btnMine.textContent = `🎯 Minha Cartela (${getProfileName(me)} ${getProfileEmoji(me)})`;
+  }
+  if (btnOther) {
+    btnOther.classList.toggle('active', bingoViewMode === 'other');
+    btnOther.textContent = `👀 Espiar ${getProfileName(other)} ${getProfileEmoji(other)}`;
+  }
+
+  if (winBanner) {
+    if (state.bingoWinner) {
+      const winnerEmoji = getProfileEmoji(state.bingoWinner.who);
+      const timeStr = state.bingoWinner.at ? ` às ${state.bingoWinner.at}` : '';
+      winBanner.innerHTML = `🏆 <strong>BINGO! ${state.bingoWinner.name} ${winnerEmoji} GANHOU ESTA RODADA${timeStr}!</strong> 🎉 Hora de cobrar o prêmio ou clicar em <em>Nova Rodada</em>!`;
+      winBanner.classList.remove('hidden');
+    } else {
+      winBanner.classList.add('hidden');
+    }
+  }
+
+  grid.innerHTML = cells
     .map(
       (cell, idx) => `
-      <button type="button" class="bingo-cell ${cell.marked ? 'marked' : ''} ${cell.free ? 'is-free' : ''}" data-bingo-idx="${idx}">
+      <button type="button" class="bingo-cell ${cell.marked ? 'marked' : ''} ${cell.free ? 'is-free' : ''} ${isReadOnly ? 'is-readonly' : ''}" data-bingo-idx="${idx}" ${isReadOnly ? 'disabled' : ''}>
         ${cell.marked ? '<span class="bingo-check-mark">✓</span>' : ''}
         <span class="bingo-emoji">${cell.emoji}</span>
         <span>${cell.text}</span>
@@ -1993,19 +2340,32 @@ function renderBingo() {
     )
     .join('');
 
+  if (isReadOnly) return;
+
   grid.querySelectorAll('[data-bingo-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.bingoIdx);
-      const cell = state.bingoCells[idx];
+      const board = state.bingoBoards[me];
+      const cell = board?.[idx];
       if (!cell || cell.free) return;
-      const wasWon = hasBingoWin(state.bingoCells);
+
       cell.marked = !cell.marked;
-      saveState();
-      renderBingo();
-      if (!wasWon && hasBingoWin(state.bingoCells)) {
+      const patch = { bingoBoards: { [me]: board } };
+
+      if (!state.bingoWinner && hasBingoWin(board)) {
+        const winnerObj = {
+          who: me,
+          name: getProfileName(me),
+          at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        };
+        state.bingoWinner = winnerObj;
+        patch.bingoWinner = winnerObj;
         playKitchenBeep();
-        showToast('🎉 BINGO M&M! Vocês completaram uma linha! 🎄');
+        showToast(`🏆 BINGO! ${winnerObj.name} ganhou esta rodada! 🎉`);
       }
+
+      renderBingo();
+      patchCloud(patch);
     });
   });
 }

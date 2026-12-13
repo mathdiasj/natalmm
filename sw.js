@@ -1,4 +1,4 @@
-const CACHE_NAME = 'natal-mm-pwa-v5';
+const CACHE_NAME = 'natal-mm-pwa-v6';
 const ASSETS = [
   '/',
   '/index.html',

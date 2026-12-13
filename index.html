@@ -51,6 +51,10 @@
           <i data-lucide="utensils"></i>
           <span>Cardápio</span>
         </button>
+        <button class="nav-link" data-nav="shopping">
+          <i data-lucide="shopping-cart"></i>
+          <span>Compras</span>
+        </button>
         <button class="nav-link" data-nav="ideas">
           <i data-lucide="gift"></i>
           <span>Ideias</span>
@@ -58,6 +62,10 @@
       </nav>
 
       <div class="header-actions">
+        <button id="btn-profile-switch" class="profile-chip" title="Trocar quem está usando" aria-label="Escolher quem está usando">
+          <span id="header-profile-emoji">💚</span>
+          <span id="header-profile-name">Entrar</span>
+        </button>
         <button id="btn-install-pwa" class="icon-btn install-btn" title="Instalar app na tela inicial" aria-label="Instalar aplicativo na tela inicial">
           <i data-lucide="download"></i>
         </button>
@@ -220,11 +228,11 @@
           <i data-lucide="chevron-right" class="quick-arrow"></i>
         </button>
 
-        <button class="quick-card" data-nav="menu">
-          <div class="quick-icon bg-red"><i data-lucide="utensils-crossed"></i></div>
+        <button class="quick-card" data-nav="shopping">
+          <div class="quick-icon bg-red"><i data-lucide="shopping-cart"></i></div>
           <div class="quick-info">
-            <h3>Cardápio Especial</h3>
-            <p>Macarrão Carbonara, Paleta de Tigela e bebidas</p>
+            <h3>Listinha de Compras</h3>
+            <p>Sincronizada entre os dois celulares em tempo real</p>
           </div>
           <i data-lucide="chevron-right" class="quick-arrow"></i>
         </button>
@@ -414,6 +422,62 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 3.5: LISTINHA DE COMPRAS ==================== -->
+    <section id="view-shopping" class="view" aria-labelledby="shopping-title">
+      <div class="view-banner shopping-banner">
+        <div class="banner-text">
+          <span class="eyebrow">Sincronizado entre os 2 celulares</span>
+          <h2 id="shopping-title">Listinha de Compras 🛒</h2>
+          <p>Tudo que vocês vão comprar ou levar para comer no date. O que um adicionar aqui aparece no celular do outro!</p>
+        </div>
+        <button type="button" id="btn-refresh-shopping" class="btn btn-secondary btn-sm">
+          <i data-lucide="refresh-cw"></i>
+          <span>Atualizar</span>
+        </button>
+      </div>
+
+      <!-- Formulário rápido de compra -->
+      <div class="card shopping-add-card">
+        <form id="shopping-add-form" class="shopping-form-grid">
+          <input
+            type="text"
+            id="shopping-item-name"
+            placeholder="O que vamos comprar/levar? (Ex: Bacon, Morango, M&M's...)"
+            maxlength="80"
+            required
+          />
+          <input
+            type="text"
+            id="shopping-item-qty"
+            placeholder="Qtd (ex: 2 pct)"
+            maxlength="24"
+          />
+          <select id="shopping-item-cat" aria-label="Categoria do item">
+            <option value="Jantar Carbonara">🍝 Jantar Carbonara</option>
+            <option value="Sobremesa Paleta">🍨 Sobremesa Paleta</option>
+            <option value="Bebidas & Petiscos">🍿 Bebidas &amp; Petiscos</option>
+            <option value="Outros">🎁 Outros</option>
+          </select>
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            <span>Adicionar</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Progresso + Filtros da Lista de Compras -->
+      <div class="shopping-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill shopping-filter active" data-shop-filter="all">Todos (<span id="shop-count-all">0</span>)</button>
+          <button type="button" class="filter-pill shopping-filter" data-shop-filter="pending">Falta Comprar (<span id="shop-count-pending">0</span>)</button>
+          <button type="button" class="filter-pill shopping-filter" data-shop-filter="bought">No Carrinho ✓ (<span id="shop-count-bought">0</span>)</button>
+        </div>
+        <span id="shopping-progress-label" class="status-badge">0% comprado</span>
+      </div>
+
+      <div id="shopping-list-container" class="shopping-list-container"></div>
+    </section>
+
     <!-- ==================== VIEW 4: IDEIAS & RECOMENDAÇÕES ==================== -->
     <section id="view-ideas" class="view" aria-labelledby="ideas-title">
       <div class="view-banner ideas-banner">
@@ -424,24 +488,28 @@
         </div>
       </div>
 
-      <!-- Subseção: Bingo dos Filmes de Natal -->
+      <!-- Subseção: Bingo dos Filmes de Natal (Multiplayer M vs M) -->
       <article class="card bingo-card">
         <div class="card-header-row">
           <div>
-            <span class="eyebrow">Jogo da Maratona</span>
-            <h3 class="card-title">Bingo dos Filmes de Natal 🎄</h3>
+            <span class="eyebrow">Duelo em Tempo Real</span>
+            <h3 class="card-title">Bingo dos Filmes: Matheus vs Manu 🎄</h3>
           </div>
           <button type="button" id="btn-new-bingo" class="btn btn-secondary btn-sm">
             <i data-lucide="shuffle"></i>
-            <span>Nova Cartela</span>
+            <span>Nova Rodada</span>
           </button>
         </div>
         <p class="card-sub">
-          Toquem nos quadradinhos conforme acontecer nos filmes! Quem fechar uma linha, coluna ou diagonal primeiro vence.
+          Cada um tem sua própria cartela sorteada! Marquem conforme acontecer nos filmes — quem fechar linha, coluna ou diagonal primeiro aparece como campeão nos dois celulares!
         </p>
-        <div id="bingo-win-banner" class="bingo-win-banner hidden">
-          🎉 <strong>BINGO M&amp;M!</strong> Linha completa! Hora de comemorar e escolher o próximo filme (ou cobrar uma massagem)! 💚❤️
+
+        <div class="bingo-switcher">
+          <button type="button" id="btn-bingo-mine" class="filter-pill active">🎯 Minha Cartela</button>
+          <button type="button" id="btn-bingo-other" class="filter-pill">👀 Espiar Outro</button>
         </div>
+
+        <div id="bingo-win-banner" class="bingo-win-banner hidden"></div>
         <div id="bingo-grid" class="bingo-grid"></div>
       </article>
 
@@ -500,11 +568,51 @@
       <i data-lucide="utensils"></i>
       <span>Cardápio</span>
     </button>
+    <button class="bottom-nav-item" data-nav="shopping">
+      <i data-lucide="shopping-cart"></i>
+      <span>Compras</span>
+    </button>
     <button class="bottom-nav-item" data-nav="ideas">
       <i data-lucide="gift"></i>
       <span>Ideias</span>
     </button>
   </nav>
+
+  <!-- Modal de Escolha de Perfil ("Login" simples M&M) -->
+  <div id="profile-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-sheet profile-modal-sheet">
+      <div class="profile-modal-body">
+        <img src="img/pngwing.com.png" alt="Grinch Natal M&M" class="profile-modal-grinch" />
+        <span class="eyebrow">Bem-vindos ao Natal M&amp;M</span>
+        <h2 id="profile-modal-title" class="card-title">Quem está usando agora? 🎄</h2>
+        <p class="card-sub">
+          Escolha seu perfil para ter sua própria cartela no Bingo, dar sua nota nos filmes e mostrar quem adicionou cada item nas compras!
+        </p>
+
+        <div class="profile-choice-grid">
+          <button type="button" class="profile-choice-card choice-him" data-choose-profile="him">
+            <span class="choice-emoji">💚</span>
+            <strong id="choice-name-him">Matheus</strong>
+            <small>Cartela &amp; notas verdes</small>
+          </button>
+          <button type="button" class="profile-choice-card choice-her" data-choose-profile="her">
+            <span class="choice-emoji">❤️</span>
+            <strong id="choice-name-her">Manu</strong>
+            <small>Cartela &amp; notas vermelhas</small>
+          </button>
+        </div>
+
+        <details class="rename-profiles-box">
+          <summary>Personalizar nomes (opcional)</summary>
+          <form id="rename-profiles-form" class="rename-form">
+            <input type="text" id="input-name-him" maxlength="20" placeholder="Nome dele (ex: Matheus)" />
+            <input type="text" id="input-name-her" maxlength="20" placeholder="Nome dela (ex: Manu)" />
+            <button type="submit" class="btn btn-secondary btn-sm">Salvar nomes</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Detalhado do Filme -->
   <div id="movie-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-movie-title">
@@ -529,11 +637,11 @@
               </div>
               <div class="battle-modal-inputs">
                 <div class="couple-rating" aria-label="Nota Dele">
-                  <span>Dele 💚:</span>
+                  <span id="modal-label-him">Matheus 💚:</span>
                   <div id="modal-him-stars" class="stars-input"></div>
                 </div>
                 <div class="couple-rating" aria-label="Nota Dela">
-                  <span>Dela ❤️:</span>
+                  <span id="modal-label-her">Manu ❤️:</span>
                   <div id="modal-her-stars" class="stars-input"></div>
                 </div>
               </div>

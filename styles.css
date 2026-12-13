@@ -2244,7 +2244,7 @@ button {
   background: var(--bg-pine-deep);
   border-top: 2px solid var(--gold-border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 @media (min-width: 768px) {
@@ -2309,4 +2309,299 @@ button {
   .toast {
     bottom: 24px;
   }
+}
+
+
+/* ==========================================================================
+   V3: Perfil (Login Simples), Listinha de Compras & Bingo Multiplayer
+   ========================================================================== */
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--card-bg);
+  border: 1.5px solid var(--gold-border);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--bg-pine-deep);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.profile-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.profile-modal-sheet {
+  max-width: 480px;
+}
+
+.profile-modal-body {
+  padding: 28px 22px 24px;
+  text-align: center;
+}
+
+.profile-modal-grinch {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+}
+
+.profile-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 18px 0 16px;
+}
+
+.profile-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px 12px;
+  border-radius: 18px;
+  background: var(--card-inner);
+  border: 2px solid var(--gold-border);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--bg-pine-deep);
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.profile-choice-card:hover {
+  transform: translateY(-3px);
+}
+
+.profile-choice-card:active {
+  transform: translateY(2px);
+}
+
+.choice-him:hover,
+.choice-him.is-selected {
+  border-color: var(--grinch-bright);
+  background: rgba(110, 201, 42, 0.2);
+}
+
+.choice-her:hover,
+.choice-her.is-selected {
+  border-color: #ff6666;
+  background: rgba(217, 43, 43, 0.22);
+}
+
+.choice-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.profile-choice-card strong {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.profile-choice-card small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.rename-profiles-box {
+  margin-top: 10px;
+  text-align: left;
+  background: var(--card-inner);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.rename-profiles-box summary {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.rename-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rename-form input {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  outline: none;
+}
+
+/* Bingo Multiplayer Switcher */
+.bingo-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.bingo-cell.is-readonly {
+  cursor: default;
+  opacity: 0.92;
+}
+
+/* Listinha de Compras */
+.shopping-add-card {
+  margin-bottom: 16px;
+}
+
+.shopping-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 760px) {
+  .shopping-form-grid {
+    grid-template-columns: 2fr 0.8fr 1.2fr auto;
+  }
+}
+
+.shopping-form-grid input,
+.shopping-form-grid select {
+  background: var(--card-inner);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  outline: none;
+  font-family: inherit;
+}
+
+.shopping-form-grid select option {
+  background: var(--bg-pine-deep);
+  color: var(--ink);
+}
+
+.shopping-form-grid input:focus,
+.shopping-form-grid select:focus {
+  border-color: var(--gold);
+}
+
+.shopping-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.shopping-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shopping-cat-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.shopping-cat-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.shopping-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopping-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--card-inner);
+  border: 1.5px solid var(--border-soft);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.shopping-row.bought {
+  background: var(--grinch-soft);
+  border-color: rgba(142, 228, 76, 0.45);
+}
+
+.shopping-row.bought .shop-item-title {
+  text-decoration: line-through;
+  color: var(--ink-light);
+}
+
+.shop-toggle-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.shop-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-item-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-qty-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.shop-item-meta {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.shop-del-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #ff9c9c;
+  background: rgba(217, 43, 43, 0.12);
+  border: 1px solid rgba(217, 43, 43, 0.3);
+  flex-shrink: 0;
+}
+
+.shop-del-btn:hover {
+  background: var(--red);
+  color: #fff;
 }

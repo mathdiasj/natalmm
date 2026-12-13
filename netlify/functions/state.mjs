@@ -26,6 +26,39 @@ function jsonResponse(body, status = 200) {
   });
 }
 
+// Merge inteligente por secao para evitar que um celular sobrescreva o outro
+function applyPatch(current, patch) {
+  const base = current && typeof current === 'object' ? { ...current } : {};
+  if (!patch || typeof patch !== 'object') return base;
+
+  for (const [key, value] of Object.entries(patch)) {
+    if (key === 'bingoBoards' && value && typeof value === 'object') {
+      base.bingoBoards = {
+        ...(base.bingoBoards || {}),
+        ...value
+      };
+    } else if (key === 'movieRating' && value && value.movieId) {
+      const movies = Array.isArray(base.movies) ? [...base.movies] : [];
+      const idx = movies.findIndex((m) => m.id === value.movieId);
+      if (idx !== -1) {
+        movies[idx] = {
+          ...movies[idx],
+          [value.field]: value.rating
+        };
+        base.movies = movies;
+      }
+    } else if (key === 'bingoWinner') {
+      // Primeiro a vencer mantem o titulo ate alguem resetar (null)
+      if (value === null || !base.bingoWinner) {
+        base.bingoWinner = value;
+      }
+    } else {
+      base[key] = value;
+    }
+  }
+  return base;
+}
+
 export default async function handler(req) {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
@@ -60,6 +93,36 @@ export default async function handler(req) {
         ok: true,
         state: rows[0].payload,
         updatedAt: rows[0].updated_at
+      });
+    }
+
+    if (req.method === 'PATCH') {
+      const body = await req.json();
+      const patch = body?.patch;
+      if (!patch || typeof patch !== 'object') {
+        return jsonResponse({ ok: false, error: 'Payload patch invalido.' }, 400);
+      }
+
+      const existing = await sql`
+        SELECT payload FROM natal_mm_state WHERE id = ${ROW_KEY} LIMIT 1
+      `;
+      const current = existing.length ? existing[0].payload : (body.fallbackState || {});
+      const merged = applyPatch(current, patch);
+
+      const rows = await sql`
+        INSERT INTO natal_mm_state (id, payload, updated_at)
+        VALUES (${ROW_KEY}, ${JSON.stringify(merged)}::jsonb, NOW())
+        ON CONFLICT (id)
+        DO UPDATE SET
+          payload = EXCLUDED.payload,
+          updated_at = NOW()
+        RETURNING payload, updated_at
+      `;
+
+      return jsonResponse({
+        ok: true,
+        state: rows[0]?.payload || merged,
+        updatedAt: rows[0]?.updated_at || new Date().toISOString()
       });
     }
 
