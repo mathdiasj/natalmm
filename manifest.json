@@ -1,0 +1,26 @@
+{
+  "name": "Natal M&M — Nosso Date de Natal",
+  "short_name": "Natal M&M",
+  "description": "Planejador interativo do date de Natal M&M com filmes, bingo, batalha de notas, modo cozinha e sincronização em nuvem.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08150e",
+  "theme_color": "#0b1a12",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "img/pngwing.com.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/pngwing.com.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

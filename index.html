@@ -9,6 +9,8 @@
   <meta name="description" content="Natal M&M — Planejador interativo do nosso date de Natal com filmes, cardápio especial e ideias temáticas do Grinch." />
   <title>Natal M&M 🎄 | Nosso Date de Natal</title>
   <link rel="icon" type="image/png" href="img/pngwing.com.png" />
+  <link rel="apple-touch-icon" href="img/pngwing.com.png" />
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,6 +58,13 @@
       </nav>
 
       <div class="header-actions">
+        <span id="sync-pill" class="sync-pill" title="Status de sincronização com o banco Neon">
+          <span class="sync-dot"></span>
+          <span id="sync-label">Nuvem</span>
+        </span>
+        <button id="btn-install-pwa" class="icon-btn install-btn" title="Instalar app na tela inicial" aria-label="Instalar aplicativo na tela inicial">
+          <i data-lucide="download"></i>
+        </button>
         <button id="toggle-snow" class="icon-btn" title="Ligar/desligar neve" aria-label="Ligar ou desligar efeito de neve">
           <i data-lucide="snowflake"></i>
         </button>
@@ -206,10 +215,10 @@
         </button>
 
         <button class="quick-card" data-nav="ideas">
-          <div class="quick-icon bg-gold"><i data-lucide="tv"></i></div>
+          <div class="quick-icon bg-gold"><i data-lucide="grid-3x3"></i></div>
           <div class="quick-info">
-            <h3>Desenhos &amp; Ideias</h3>
-            <p>Recomendações de animações e roteiro do date</p>
+            <h3>Bingo &amp; Desenhos</h3>
+            <p>Bingo dos filmes, desenhos recomendados e roteiro</p>
           </div>
           <i data-lucide="chevron-right" class="quick-arrow"></i>
         </button>
@@ -275,6 +284,21 @@
 
       <!-- Grid de Filmes do Casal -->
       <div id="movies-grid" class="movies-grid"></div>
+
+      <!-- Batalha de Notas M vs M -->
+      <article class="card battle-card mt-lg">
+        <div class="card-header-row">
+          <div>
+            <span class="eyebrow">Placar do Casal</span>
+            <h3 class="card-title">Batalha de Notas: M vs M 🏆</h3>
+          </div>
+          <span id="battle-sync-badge" class="status-badge">Avaliem os filmes!</span>
+        </div>
+        <p class="card-sub">
+          Cliquem em qualquer filme acima para dar a <strong>Nota Dele 💚</strong> e a <strong>Nota Dela ❤️</strong>. O ranking atualiza automaticamente!
+        </p>
+        <div id="battle-ranking-list" class="battle-ranking-list"></div>
+      </article>
     </section>
 
     <!-- ==================== VIEW 3: CARDÁPIO ==================== -->
@@ -292,6 +316,62 @@
       </div>
 
       <div id="menu-courses-grid" class="menu-courses-grid"></div>
+
+      <!-- Modo Cozinha: Timer + Passo a Passo do Carbonara + Sabores da Paleta -->
+      <article class="card kitchen-card">
+        <div class="card-header-row">
+          <div>
+            <span class="eyebrow">Chef M&amp;M em Ação</span>
+            <h3 class="card-title">Modo Cozinha 👨‍🍳⏱️</h3>
+          </div>
+          <span class="status-badge">Carbonara &amp; Paleta</span>
+        </div>
+
+        <div class="kitchen-grid">
+          <!-- Timer de Cozinha -->
+          <div class="kitchen-timer-box">
+            <p class="checklist-title">Timer da Cozinha</p>
+            <div id="kitchen-timer-display" class="timer-display">08:00</div>
+            <div class="timer-presets">
+              <button type="button" class="chip" data-timer-sec="480">Massa (8m)</button>
+              <button type="button" class="chip" data-timer-sec="240">Bacon (4m)</button>
+              <button type="button" class="chip" data-timer-sec="120">Descanso (2m)</button>
+              <button type="button" class="chip" data-timer-add="60">+1 min</button>
+            </div>
+            <div class="timer-controls">
+              <button type="button" id="btn-timer-toggle" class="btn btn-primary btn-sm">
+                <i data-lucide="play"></i>
+                <span>Iniciar</span>
+              </button>
+              <button type="button" id="btn-timer-reset" class="btn btn-secondary btn-sm">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Zerar</span>
+              </button>
+            </div>
+
+            <!-- Sabores da Paleta de Tigela -->
+            <div class="paleta-box">
+              <p class="checklist-title">Sabores da Paleta de Tigela 🍨</p>
+              <form id="paleta-flavor-form" class="inline-add-form">
+                <input
+                  type="text"
+                  id="paleta-flavor-input"
+                  placeholder="Ex: Morango com leite condensado + Nutella..."
+                  maxlength="120"
+                />
+                <button type="submit" class="btn btn-red btn-sm">Salvar</button>
+              </form>
+              <p id="paleta-flavor-saved" class="paleta-saved-note"></p>
+            </div>
+          </div>
+
+          <!-- Passo a passo do Carbonara -->
+          <div class="kitchen-steps-box">
+            <p class="checklist-title">Passo a Passo do Carbonara</p>
+            <div id="kitchen-steps-list" class="checklist-items"></div>
+          </div>
+        </div>
+      </article>
 
       <!-- Bebidas & Extras -->
       <div class="card extras-card">
@@ -323,11 +403,32 @@
     <section id="view-ideas" class="view" aria-labelledby="ideas-title">
       <div class="view-banner ideas-banner">
         <div class="banner-text">
-          <span class="eyebrow">Curadoria Natal M&amp;M</span>
-          <h2 id="ideas-title">Recomendações &amp; Desenhos 🎁</h2>
-          <p>Como vocês amam desenhos, separamos animações natalinas perfeitas + ideias criativas para deixar o date inesquecível.</p>
+          <span class="eyebrow">Curadoria &amp; Jogos Natal M&amp;M</span>
+          <h2 id="ideas-title">Bingo, Desenhos &amp; Ideias 🎁</h2>
+          <p>Joguem o Bingo dos Filmes durante a maratona, descubram desenhos natalinos e marquem as atividades do date!</p>
         </div>
       </div>
+
+      <!-- Subseção: Bingo dos Filmes de Natal -->
+      <article class="card bingo-card">
+        <div class="card-header-row">
+          <div>
+            <span class="eyebrow">Jogo da Maratona</span>
+            <h3 class="card-title">Bingo dos Filmes de Natal 🎄</h3>
+          </div>
+          <button type="button" id="btn-new-bingo" class="btn btn-secondary btn-sm">
+            <i data-lucide="shuffle"></i>
+            <span>Nova Cartela</span>
+          </button>
+        </div>
+        <p class="card-sub">
+          Toquem nos quadradinhos conforme acontecer nos filmes! Quem fechar uma linha, coluna ou diagonal primeiro vence.
+        </p>
+        <div id="bingo-win-banner" class="bingo-win-banner hidden">
+          🎉 <strong>BINGO M&amp;M!</strong> Linha completa! Hora de comemorar e escolher o próximo filme (ou cobrar uma massagem)! 💚❤️
+        </div>
+        <div id="bingo-grid" class="bingo-grid"></div>
+      </article>
 
       <!-- Subseção: Desenhos Recomendados -->
       <div class="section-heading">
@@ -411,9 +512,15 @@
                 <span id="modal-rating">8.0</span>
                 <small>/ 10</small>
               </div>
-              <div class="couple-rating" aria-label="Nota M&M">
-                <span>Nota M&amp;M:</span>
-                <div id="modal-couple-stars" class="stars-input"></div>
+              <div class="battle-modal-inputs">
+                <div class="couple-rating" aria-label="Nota Dele">
+                  <span>Dele 💚:</span>
+                  <div id="modal-him-stars" class="stars-input"></div>
+                </div>
+                <div class="couple-rating" aria-label="Nota Dela">
+                  <span>Dela ❤️:</span>
+                  <div id="modal-her-stars" class="stars-input"></div>
+                </div>
               </div>
             </div>
           </div>

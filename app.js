@@ -328,54 +328,161 @@ const DEFAULT_ACTIVITIES = [
   }
 ];
 
+const DEFAULT_KITCHEN_STEPS = [
+  { id: 'k1', text: '1. Colocar água com sal para ferver e cozinhar o espaguete al dente (8 min).', done: false },
+  { id: 'k2', text: '2. Dourar o bacon/guanciale em fogo médio até ficar crocante e desligar o fogo.', done: false },
+  { id: 'k3', text: '3. Misturar as gemas com queijo ralado e bastante pimenta-do-reino até virar uma pastinha.', done: false },
+  { id: 'k4', text: '4. Transferir a massa quente para a frigideira (fogo desligado!) com 1 concha da água do cozimento.', done: false },
+  { id: 'k5', text: '5. Envolver o creme de gemas mexendo rápido até ficar cremoso, servir e preparar a Paleta de Tigela!', done: false }
+];
+
+const BINGO_POOL = [
+  { emoji: '❄️', text: 'Começa a nevar na hora mais mágica' },
+  { emoji: '🎵', text: 'Personagem começa a cantar do nada' },
+  { emoji: '🎅', text: 'Papai Noel entra em apuros' },
+  { emoji: '💚', text: 'O Grinch faz uma careta icônica' },
+  { emoji: '☕', text: 'Aparece chocolate quente ou biscoitos' },
+  { emoji: '🎁', text: 'Alguém tenta estragar ou roubar o Natal' },
+  { emoji: '🐶', text: 'Animal fofo rouba a cena' },
+  { emoji: '✨', text: 'A estrela da árvore brilha forte' },
+  { emoji: '🛷', text: 'Trenó voando ou quase caindo' },
+  { emoji: '😭', text: 'Cena fofa que aquece o coração' },
+  { emoji: '🔔', text: 'Toca sininho de Natal na trilha' },
+  { emoji: '🏠', text: 'Casa super decorada com pisca-pisca' },
+  { emoji: '😂', text: 'Armadilha ou tombo hilário' },
+  { emoji: '❤️', text: 'Mensagem sobre o verdadeiro sentido do Natal' },
+  { emoji: '🎄', text: 'Árvore de Natal gigante ou toda torta' },
+  { emoji: '🧣', text: 'Todo mundo usando gorro ou cachecol' }
+];
+
+function generateBingoBoard() {
+  const shuffled = [...BINGO_POOL].sort(() => Math.random() - 0.5).slice(0, 8);
+  const cells = [];
+  let idx = 0;
+  for (let i = 0; i < 9; i++) {
+    if (i === 4) {
+      cells.push({ emoji: '🎄', text: 'Natal M&M (Grátis)', marked: true, free: true });
+    } else {
+      cells.push({ ...shuffled[idx++], marked: false, free: false });
+    }
+  }
+  return cells;
+}
+
 // ==========================================================================
-// Estado da Aplicação
+// Estado da Aplicação + Sincronização Neon Postgres (/api/state)
 // ==========================================================================
 let state = loadState();
 let currentFilter = 'all';
 let activeModalMovieId = null;
 let snowEnabled = true;
+let cloudSaveTimer = null;
+let deferredInstallPrompt = null;
+
+function normalizeState(rawObj) {
+  const parsed = rawObj || {};
+  const movies = Array.isArray(parsed.movies) && parsed.movies.length
+    ? parsed.movies.map((m) => {
+        const def = DEFAULT_MOVIES.find((d) => d.id === m.id);
+        const poster = def && (!m.poster || !m.poster.startsWith('http')) ? def.poster : m.poster;
+        return {
+          ...m,
+          poster,
+          imdbId: m.imdbId || def?.imdbId || '',
+          himRating: Number(m.himRating ?? m.coupleRating ?? 0),
+          herRating: Number(m.herRating ?? 0)
+        };
+      })
+    : structuredClone(DEFAULT_MOVIES).map((m) => ({ ...m, himRating: 0, herRating: 0 }));
+
+  return {
+    movies,
+    courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
+    extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
+    activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES),
+    kitchenSteps: Array.isArray(parsed.kitchenSteps) && parsed.kitchenSteps.length ? parsed.kitchenSteps : structuredClone(DEFAULT_KITCHEN_STEPS),
+    paletaFlavor: typeof parsed.paletaFlavor === 'string' ? parsed.paletaFlavor : '',
+    bingoCells: Array.isArray(parsed.bingoCells) && parsed.bingoCells.length === 9 ? parsed.bingoCells : generateBingoBoard(),
+    recommendedPosters: parsed.recommendedPosters || {}
+  };
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const movies = Array.isArray(parsed.movies) && parsed.movies.length
-        ? parsed.movies.map((m) => {
-            const def = DEFAULT_MOVIES.find((d) => d.id === m.id);
-            if (def && (!m.poster || !m.poster.startsWith('http'))) {
-              return { ...m, poster: def.poster, imdbId: m.imdbId || def.imdbId };
-            }
-            return m;
-          })
-        : structuredClone(DEFAULT_MOVIES);
-
-      return {
-        movies,
-        courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
-        extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
-        activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES),
-        recommendedPosters: parsed.recommendedPosters || {}
-      };
-    }
+    if (raw) return normalizeState(JSON.parse(raw));
   } catch (err) {
     console.warn('Erro ao carregar localStorage:', err);
   }
-  return {
-    movies: structuredClone(DEFAULT_MOVIES),
-    courses: structuredClone(DEFAULT_MENU_COURSES),
-    extras: structuredClone(DEFAULT_MENU_EXTRAS),
-    activities: structuredClone(DEFAULT_ACTIVITIES),
-    recommendedPosters: {}
-  };
+  return normalizeState(null);
 }
 
-function saveState() {
+function setSyncStatus(mode, label) {
+  const pill = document.getElementById('sync-pill');
+  const lbl = document.getElementById('sync-label');
+  if (!pill || !lbl) return;
+  pill.classList.remove('synced', 'offline');
+  if (mode === 'synced') pill.classList.add('synced');
+  if (mode === 'offline') pill.classList.add('offline');
+  lbl.textContent = label;
+}
+
+function canUseCloudApi() {
+  return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+}
+
+function saveState(skipCloud = false) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
     console.warn('Erro ao salvar localStorage:', err);
+  }
+  if (!skipCloud && canUseCloudApi()) {
+    scheduleCloudSave();
+  }
+}
+
+function scheduleCloudSave() {
+  setSyncStatus('saving', 'Salvando...');
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSyncStatus('synced', 'Neon ✓');
+    } catch (err) {
+      console.warn('Sync Neon indisponivel:', err);
+      setSyncStatus('offline', 'Local');
+    }
+  }, 450);
+}
+
+async function syncFromCloud() {
+  if (!canUseCloudApi()) {
+    setSyncStatus('offline', 'Local');
+    return;
+  }
+  setSyncStatus('saving', 'Sincronizando...');
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data?.ok && data.state) {
+      state = normalizeState(data.state);
+      saveState(true);
+      renderAll();
+      setSyncStatus('synced', 'Neon ✓');
+    } else if (data?.ok && data.state === null) {
+      // Primeiro acesso ao banco Neon: envia o estado inicial
+      scheduleCloudSave();
+    }
+  } catch (err) {
+    console.warn('Nao foi possivel carregar do Neon:', err);
+    setSyncStatus('offline', 'Local');
   }
 }
 
@@ -895,7 +1002,9 @@ function addMovieToList(movie) {
     ...movie,
     watched: false,
     favorite: false,
-    coupleRating: 0
+    coupleRating: 0,
+    himRating: 0,
+    herRating: 0
   });
   saveState();
   renderMovies();
@@ -948,13 +1057,15 @@ function openMovieModal(movieId, temporaryMovie = null) {
   const btnWatched = document.getElementById('modal-btn-watched');
   const btnFav = document.getElementById('modal-btn-favorite');
   const btnRemove = document.getElementById('modal-btn-remove');
-  const coupleStars = document.getElementById('modal-couple-stars');
+  const himStars = document.getElementById('modal-him-stars');
+  const herStars = document.getElementById('modal-her-stars');
 
   if (temporaryMovie) {
     btnWatched.classList.add('hidden');
     btnFav.classList.add('hidden');
     btnRemove.classList.add('hidden');
-    coupleStars.innerHTML = '<small style="color:var(--text-muted)">Adicione à lista para avaliar</small>';
+    if (himStars) himStars.innerHTML = '<small style="color:var(--text-muted)">Adicione à lista</small>';
+    if (herStars) herStars.innerHTML = '<small style="color:var(--text-muted)">para avaliar</small>';
   } else {
     btnWatched.classList.remove('hidden');
     btnFav.classList.remove('hidden');
@@ -968,7 +1079,7 @@ function openMovieModal(movieId, temporaryMovie = null) {
       ? '<i data-lucide="heart-off"></i><span>Remover Favorito</span>'
       : '<i data-lucide="heart"></i><span>Favoritar ❤️</span>';
 
-    renderCoupleStars(movie);
+    renderBattleStars(movie);
   }
 
   modal.classList.remove('hidden');
@@ -976,25 +1087,91 @@ function openMovieModal(movieId, temporaryMovie = null) {
   refreshIcons();
 }
 
-function renderCoupleStars(movie) {
-  const container = document.getElementById('modal-couple-stars');
-  container.innerHTML = [1, 2, 3, 4, 5]
-    .map(
-      (n) => `
-      <button type="button" class="star-btn ${n <= (movie.coupleRating || 0) ? 'active' : ''}" data-star="${n}" aria-label="Dar nota ${n} de 5">
-        ❤️
-      </button>
-    `
-    )
+function renderBattleStars(movie) {
+  const renderRow = (elId, field, emoji, label) => {
+    const container = document.getElementById(elId);
+    if (!container) return;
+    const val = Number(movie[field] || 0);
+    container.innerHTML = [1, 2, 3, 4, 5]
+      .map(
+        (n) => `
+        <button type="button" class="star-btn ${n <= val ? 'active' : ''}" data-star="${n}" aria-label="${label} ${n} de 5">
+          ${emoji}
+        </button>
+      `
+      )
+      .join('');
+
+    container.querySelectorAll('.star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        movie[field] = Number(btn.dataset.star);
+        saveState();
+        renderBattleStars(movie);
+        renderBattleRanking();
+        showToast(`${label} salva: ${movie[field]}/5 ${emoji}`);
+      });
+    });
+  };
+
+  renderRow('modal-him-stars', 'himRating', '💚', 'Nota Dele');
+  renderRow('modal-her-stars', 'herRating', '❤️', 'Nota Dela');
+}
+
+function renderBattleRanking() {
+  const list = document.getElementById('battle-ranking-list');
+  const badge = document.getElementById('battle-sync-badge');
+  if (!list) return;
+
+  const rated = state.movies
+    .filter((m) => (m.himRating || 0) > 0 || (m.herRating || 0) > 0)
+    .map((m) => {
+      const him = Number(m.himRating || 0);
+      const her = Number(m.herRating || 0);
+      const count = (him > 0 ? 1 : 0) + (her > 0 ? 1 : 0);
+      const avg = count ? (him + her) / count : 0;
+      return { movie: m, him, her, avg };
+    })
+    .sort((a, b) => b.avg - a.avg);
+
+  const bothRated = rated.filter((r) => r.him > 0 && r.her > 0);
+  if (badge) {
+    if (bothRated.length) {
+      const totalDiff = bothRated.reduce((acc, r) => acc + Math.abs(r.him - r.her), 0);
+      const syncPct = Math.max(0, Math.round(100 - (totalDiff / (bothRated.length * 4)) * 100));
+      badge.textContent = `Sintonia M&M: ${syncPct}% 💚❤️`;
+    } else {
+      badge.textContent = `${rated.length} avaliado(s)`;
+    }
+  }
+
+  if (!rated.length) {
+    list.innerHTML = `<div class="empty-state" style="padding:20px;">Ainda nenhum filme avaliado! Cliquem em um filme acima para começar a Batalha de Notas M vs M 🏆</div>`;
+    return;
+  }
+
+  list.innerHTML = rated
+    .map((item, i) => {
+      const poster = item.movie.poster || createFallbackPoster(item.movie.title);
+      const matchTag = item.him > 0 && item.her > 0 && item.him === item.her ? ' • ✨ Sintonia!' : '';
+      return `
+        <div class="battle-row" data-battle-movie="${item.movie.id}">
+          <span class="battle-pos">#${i + 1}</span>
+          <img src="${poster}" alt="${item.movie.title}" class="battle-thumb" referrerpolicy="no-referrer" />
+          <div class="battle-info">
+            <h4>${item.movie.title}</h4>
+            <div class="battle-scores">
+              <span>Dele 💚: <strong>${item.him || '-'}</strong>/5</span>
+              <span>Dela ❤️: <strong>${item.her || '-'}</strong>/5${matchTag}</span>
+            </div>
+          </div>
+          <span class="battle-avg">★ ${item.avg.toFixed(1)}</span>
+        </div>
+      `;
+    })
     .join('');
 
-  container.querySelectorAll('.star-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      movie.coupleRating = Number(btn.dataset.star);
-      saveState();
-      renderCoupleStars(movie);
-      showToast(`Nota M&M salva: ${movie.coupleRating}/5 ❤️`);
-    });
+  list.querySelectorAll('[data-battle-movie]').forEach((row) => {
+    row.addEventListener('click', () => openMovieModal(row.dataset.battleMovie));
   });
 }
 
@@ -1358,13 +1535,272 @@ document.addEventListener('DOMContentLoaded', () => {
   initSnow();
   updateCountdown();
   setInterval(updateCountdown, 1000);
+  renderAll();
+  initKitchenTimer();
+  initPwaInstall();
+
+  // Sincronização inicial e ao retornar à aba (Neon Postgres)
+  syncFromCloud();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncFromCloud();
+  });
+
+  // Nova cartela de Bingo
+  document.getElementById('btn-new-bingo')?.addEventListener('click', () => {
+    state.bingoCells = generateBingoBoard();
+    saveState();
+    renderBingo();
+    showToast('Nova cartela de Bingo sorteada! 🎄');
+  });
+
+  // Salvar sabor da Paleta de Tigela
+  document.getElementById('paleta-flavor-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('paleta-flavor-input');
+    state.paletaFlavor = input.value.trim();
+    saveState();
+    renderKitchenMode();
+    showToast('Sabores da Paleta de Tigela salvos! 🍨');
+  });
+});
+
+function renderAll() {
   renderMovies();
+  renderBattleRanking();
   renderMenu();
+  renderKitchenMode();
+  renderBingo();
   renderRecommendedCartoons();
   renderActivities();
   updateDashboardStats();
   refreshIcons();
+}
 
-  // Buscar capas reais e prévias na API em segundo plano
-  hydrateDefaultPosters();
-});
+// ==========================================================================
+// Modo Cozinha (Passo a Passo Carbonara + Timer + Sabores da Paleta)
+// ==========================================================================
+let timerSeconds = 480;
+let timerInterval = null;
+
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function playKitchenBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [0, 0.25, 0.5].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.12;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + 0.16);
+    });
+  } catch (_) {}
+}
+
+function updateTimerUI() {
+  const display = document.getElementById('kitchen-timer-display');
+  const toggleBtn = document.getElementById('btn-timer-toggle');
+  if (display) {
+    display.textContent = formatTimer(timerSeconds);
+    display.classList.toggle('is-done', timerSeconds === 0);
+  }
+  if (toggleBtn) {
+    toggleBtn.innerHTML = timerInterval
+      ? '<i data-lucide="pause"></i><span>Pausar</span>'
+      : '<i data-lucide="play"></i><span>Iniciar</span>';
+    refreshIcons();
+  }
+}
+
+function initKitchenTimer() {
+  updateTimerUI();
+
+  document.querySelectorAll('[data-timer-sec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = Number(btn.dataset.timerSec);
+      updateTimerUI();
+    });
+  });
+
+  document.querySelectorAll('[data-timer-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      timerSeconds += Number(btn.dataset.timerAdd);
+      updateTimerUI();
+    });
+  });
+
+  document.getElementById('btn-timer-toggle')?.addEventListener('click', () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateTimerUI();
+      return;
+    }
+    if (timerSeconds <= 0) timerSeconds = 480;
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      if (timerSeconds <= 0) {
+        timerSeconds = 0;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        playKitchenBeep();
+        showToast('⏱️ Timer finalizado! Hora de checar a cozinha! 🍝');
+      }
+      updateTimerUI();
+    }, 1000);
+    updateTimerUI();
+  });
+
+  document.getElementById('btn-timer-reset')?.addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerSeconds = 480;
+    updateTimerUI();
+  });
+}
+
+function renderKitchenMode() {
+  const stepsEl = document.getElementById('kitchen-steps-list');
+  if (stepsEl) {
+    stepsEl.innerHTML = state.kitchenSteps
+      .map(
+        (step) => `
+        <div class="check-row ${step.done ? 'checked' : ''}" data-kitchen-step="${step.id}" role="checkbox" aria-checked="${step.done}" tabindex="0">
+          <span class="check-box">${step.done ? '✓' : ''}</span>
+          <span class="check-text">${step.text}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    stepsEl.querySelectorAll('[data-kitchen-step]').forEach((row) => {
+      const toggle = () => {
+        const s = state.kitchenSteps.find((x) => x.id === row.dataset.kitchenStep);
+        if (!s) return;
+        s.done = !s.done;
+        saveState();
+        renderKitchenMode();
+      };
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    });
+  }
+
+  const input = document.getElementById('paleta-flavor-input');
+  const saved = document.getElementById('paleta-flavor-saved');
+  if (input && document.activeElement !== input) {
+    input.value = state.paletaFlavor || '';
+  }
+  if (saved) {
+    saved.textContent = state.paletaFlavor
+      ? `🍨 Escolhido: ${state.paletaFlavor}`
+      : 'Ainda não escolheram os sabores da Paleta de Tigela.';
+  }
+}
+
+// ==========================================================================
+// Bingo dos Filmes de Natal (3x3 Interativo)
+// ==========================================================================
+const BINGO_WIN_LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6]
+];
+
+function hasBingoWin(cells) {
+  return BINGO_WIN_LINES.some((line) => line.every((idx) => cells[idx]?.marked));
+}
+
+function renderBingo() {
+  const grid = document.getElementById('bingo-grid');
+  const winBanner = document.getElementById('bingo-win-banner');
+  if (!grid) return;
+
+  const won = hasBingoWin(state.bingoCells);
+  if (winBanner) winBanner.classList.toggle('hidden', !won);
+
+  grid.innerHTML = state.bingoCells
+    .map(
+      (cell, idx) => `
+      <button type="button" class="bingo-cell ${cell.marked ? 'marked' : ''} ${cell.free ? 'is-free' : ''}" data-bingo-idx="${idx}">
+        ${cell.marked ? '<span class="bingo-check-mark">✓</span>' : ''}
+        <span class="bingo-emoji">${cell.emoji}</span>
+        <span>${cell.text}</span>
+      </button>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-bingo-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.bingoIdx);
+      const cell = state.bingoCells[idx];
+      if (!cell || cell.free) return;
+      const wasWon = hasBingoWin(state.bingoCells);
+      cell.marked = !cell.marked;
+      saveState();
+      renderBingo();
+      if (!wasWon && hasBingoWin(state.bingoCells)) {
+        playKitchenBeep();
+        showToast('🎉 BINGO M&M! Vocês completaram uma linha! 🎄');
+      }
+    });
+  });
+}
+
+// ==========================================================================
+// PWA: Service Worker + Botão Instalar na Tela Inicial
+// ==========================================================================
+function initPwaInstall() {
+  if ('serviceWorker' in navigator && canUseCloudApi()) {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('SW registro falhou:', err);
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === 'accepted') {
+        showToast('Natal M&M instalado na tela inicial! 🎄📱');
+      }
+      return;
+    }
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIos) {
+      showToast('No iPhone: toque em Compartilhar (↑) → Adicionar à Tela de Início 📱');
+    } else {
+      showToast('No navegador: abra o menu (⋮) → Instalar aplicativo / Adicionar à tela inicial 📱');
+    }
+  });
+}

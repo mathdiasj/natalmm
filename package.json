@@ -1,0 +1,15 @@
+{
+  "name": "natal-mm",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Natal M&M — Web App PWA do Date de Natal com sincronizacao em tempo real no Neon Postgres",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/dev-server.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}
