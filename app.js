@@ -60,13 +60,12 @@ function createFallbackPoster(title, accent = '#7ed957') {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
-// Filmes iniciais pedidos no briefing
+// Filmes iniciais pedidos no briefing (com capas oficiais IMDb/Amazon)
 const DEFAULT_MOVIES = [
   {
     id: 'grinch-2018',
+    imdbId: 'tt2709692',
     title: 'O Grinch',
-    apiQuery: 'O Grinch 2018',
-    apiQueryFallback: 'The Grinch 2018',
     year: '2018',
     duration: '1h 25min',
     genre: 'Animação • Comédia',
@@ -74,7 +73,7 @@ const DEFAULT_MOVIES = [
     isCartoon: true,
     synopsis:
       'Um rabugento verde e peludo vive isolado em uma caverna no topo do Monte Crumpit com seu fiel cãozinho Max. Irritado com a alegria exagerada dos moradores de Quemlândia, o Grinch bola um plano mirabolante para roubar o Natal — mas a doçura da pequena Cindy Lou pode fazer seu coração crescer três tamanhos.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMzM4OTcxNzQtMTQ3OC00ZGVmLWJmNDUtYzczZmU2ZDFmOTdhXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: '',
     watched: false,
     favorite: true,
@@ -82,9 +81,8 @@ const DEFAULT_MOVIES = [
   },
   {
     id: 'mickey-natal-1999',
+    imdbId: 'tt0238414',
     title: 'Aconteceu no Natal do Mickey',
-    apiQuery: 'Aconteceu no Natal do Mickey',
-    apiQueryFallback: "Mickey's Once Upon a Christmas",
     year: '1999',
     duration: '1h 06min',
     genre: 'Animação • Família',
@@ -92,7 +90,7 @@ const DEFAULT_MOVIES = [
     isCartoon: true,
     synopsis:
       'Três histórias mágicas e emocionantes de Natal estreladas pela turma clássica da Disney: Huguinho, Zezinho e Luisinho presos em um dia de Natal infinito, Pateta e Max tentando provar que o Papai Noel existe, e Mickey e Minnie descobrindo o verdadeiro valor de presentear quem se ama.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BYjJiNzcyY2MtODBmYi00NWM4LWIzYzUtMjc3ZjkzMWJlNzlhXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: '',
     watched: false,
     favorite: false,
@@ -100,9 +98,8 @@ const DEFAULT_MOVIES = [
   },
   {
     id: 'estranho-mundo-jack-1993',
+    imdbId: 'tt0107688',
     title: 'O Estranho Mundo de Jack',
-    apiQuery: 'O Estranho Mundo de Jack',
-    apiQueryFallback: 'The Nightmare Before Christmas',
     year: '1993',
     duration: '1h 16min',
     genre: 'Animação • Musical',
@@ -110,7 +107,7 @@ const DEFAULT_MOVIES = [
     isCartoon: true,
     synopsis:
       'Jack Skellington, o Rei das Abóboras da Cidade do Halloween, está entediado com a mesma rotina assustadora todo ano. Ao descobrir por acidente a alegre Cidade do Natal, ele decide assumir o papel de Papai Noel — gerando uma mistura inesquecível de magia, música e confusão.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BNmYxOTAzZWYtOGI3Yi00ODc3LTk5ZjYtZTY0MzVkZTg3YmRiXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: '',
     watched: false,
     favorite: false,
@@ -118,9 +115,8 @@ const DEFAULT_MOVIES = [
   },
   {
     id: 'esqueceram-de-mim-1990',
+    imdbId: 'tt0099785',
     title: 'Esqueceram de Mim',
-    apiQuery: 'Esqueceram de Mim',
-    apiQueryFallback: 'Home Alone',
     year: '1990',
     duration: '1h 43min',
     genre: 'Comédia • Clássico',
@@ -128,7 +124,7 @@ const DEFAULT_MOVIES = [
     isCartoon: false,
     synopsis:
       'Quando a família McCallister viaja às pressas para Paris no Natal, eles acabam esquecendo o pequeno Kevin, de 8 anos, sozinho em casa. O que parecia o sonho de qualquer criança vira uma batalha hilária quando dois ladrões atrapalhados tentam invadir a casa.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BNzNmNmQ2ZDEtMTc1MS00NjNiLThlMGUtZmQxNTg1Nzg5NWMzXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: '',
     watched: false,
     favorite: false,
@@ -136,9 +132,8 @@ const DEFAULT_MOVIES = [
   },
   {
     id: 'charlie-brown-1965',
+    imdbId: 'tt0059026',
     title: 'O Natal do Charlie Brown',
-    apiQuery: 'A Charlie Brown Christmas',
-    apiQueryFallback: 'Charlie Brown Christmas',
     year: '1965',
     duration: '25min',
     genre: 'Animação • Clássico',
@@ -146,7 +141,7 @@ const DEFAULT_MOVIES = [
     isCartoon: true,
     synopsis:
       'Mesmo com o clima festivo por toda parte, Charlie Brown se sente desanimado com o excesso de comercialismo no Natal. Ao dirigir a peça da escola e escolher uma pequena árvore de Natal frágil, ele e Snoopy redescobrem o verdadeiro e aconchegante significado da data.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMjViMWMxNWItYTk2OC00MWQwLWIyMzktNDQ4YWIyYjcxZGIyXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: '',
     watched: false,
     favorite: false,
@@ -154,13 +149,12 @@ const DEFAULT_MOVIES = [
   }
 ];
 
-// Recomendações especiais de desenhos natalinos
+// Recomendações especiais de desenhos natalinos (com capas oficiais IMDb/Amazon)
 const RECOMMENDED_CARTOONS = [
   {
     id: 'rec-klaus-2019',
+    imdbId: 'tt4729430',
     title: 'Klaus',
-    apiQuery: 'Klaus',
-    apiQueryFallback: 'Klaus',
     year: '2019',
     duration: '1h 36min',
     genre: 'Animação 2D • Emocionante',
@@ -168,14 +162,13 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'Um carteiro egoísta enviado para uma ilha gelada e dividida por brigas faz amizade com Klaus, um misterioso carpinteiro solitário que fabrica brinquedos. Uma das animações de Natal mais bonitas e elogiadas já feitas.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BZDA4ODhlMzctNGRmYi00NmViLTkxZGYtZjRkNGQ5YzYwYWVlXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
     id: 'rec-expresso-polar-2004',
+    imdbId: 'tt0338348',
     title: 'O Expresso Polar',
-    apiQuery: 'O Expresso Polar',
-    apiQueryFallback: 'The Polar Express',
     year: '2004',
     duration: '1h 40min',
     genre: 'Animação • Aventura',
@@ -183,14 +176,13 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'Na véspera de Natal, um menino que começa a duvidar da existência do Papai Noel embarca em um trem mágico rumo ao Polo Norte. Chocolate quente, neve e pura nostalgia natalina.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMTM1NTU0NTE4MV5BMl5BanBnXkFtZTcwMTQ0MjEzMw@@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
     id: 'rec-mickey-2-2004',
+    imdbId: 'tt0424279',
     title: 'Aconteceu de Novo no Natal do Mickey',
-    apiQuery: 'Aconteceu de Novo no Natal do Mickey',
-    apiQueryFallback: "Mickey's Twice Upon a Christmas",
     year: '2004',
     duration: '1h 08min',
     genre: 'Animação • Disney',
@@ -198,14 +190,13 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'A continuação perfeita para assistir depois do primeiro! Cinco novas histórias divertidas e fofas com Mickey, Minnie, Donald, Margarida, Pateta e Pluto celebrando o Natal.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMTVkZmEzZGYtZTllYy00NGNhLTlhZGQtNGM1MWY3ODQzNzZlXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
     id: 'rec-guardioes-2012',
+    imdbId: 'tt1446192',
     title: 'A Origem dos Guardiões',
-    apiQuery: 'A Origem dos Guardiões',
-    apiQueryFallback: 'Rise of the Guardians',
     year: '2012',
     duration: '1h 37min',
     genre: 'Animação • Fantasia',
@@ -213,14 +204,13 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'Jack Frost se une ao Papai Noel, Coelhinho da Páscoa, Fada do Dente e Sandman para proteger a imaginação e os sonhos das crianças contra o temido Breu.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMTkzMjgwMDg1M15BMl5BanBnXkFtZTcwMTgzNTI1OA@@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
     id: 'rec-operacao-presente-2011',
+    imdbId: 'tt1430607',
     title: 'Operação Presente',
-    apiQuery: 'Operação Presente',
-    apiQueryFallback: 'Arthur Christmas',
     year: '2011',
     duration: '1h 37min',
     genre: 'Animação • Comédia',
@@ -228,14 +218,13 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'Como o Papai Noel entrega bilhões de presentes em uma única noite? Com uma mega operação secreta! Mas quando um único presente é esquecido, Arthur — o filho mais desastrado do Noel — sai em uma missão maluca antes do amanhecer.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BNTczMjMwMTE2OV5BMl5BanBnXkFtZTcwNDU0NTAwNw@@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
     id: 'rec-shrek-2007',
+    imdbId: 'tt0897387',
     title: 'Shrek Bate o Sino',
-    apiQuery: 'Shrek the Halls',
-    apiQueryFallback: 'Shrek the Halls',
     year: '2007',
     duration: '28min',
     genre: 'Animação • Curta Comédia',
@@ -243,7 +232,7 @@ const RECOMMENDED_CARTOONS = [
     isCartoon: true,
     synopsis:
       'Shrek só queria passar um Natal tranquilo no pântano com Fiona e os bebês, mas o Burro, o Gato de Botas e toda a turma invadem a casa para ensinar como se comemora o Natal de verdade.',
-    poster: '',
+    poster: 'https://m.media-amazon.com/images/M/MV5BYzM4NzA2YzctNzBiNi00YjU0LWJkNjAtMzNjOWZkOGVmMDJiXkEyXkFqcGc@._V1_UX600_.jpg',
     previewUrl: ''
   }
 ];
@@ -352,8 +341,18 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const movies = Array.isArray(parsed.movies) && parsed.movies.length
+        ? parsed.movies.map((m) => {
+            const def = DEFAULT_MOVIES.find((d) => d.id === m.id);
+            if (def && (!m.poster || !m.poster.startsWith('http'))) {
+              return { ...m, poster: def.poster, imdbId: m.imdbId || def.imdbId };
+            }
+            return m;
+          })
+        : structuredClone(DEFAULT_MOVIES);
+
       return {
-        movies: Array.isArray(parsed.movies) && parsed.movies.length ? parsed.movies : structuredClone(DEFAULT_MOVIES),
+        movies,
         courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
         extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
         activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_ACTIVITIES),
@@ -419,43 +418,127 @@ function refreshIcons() {
 }
 
 // ==========================================================================
-// Integração com API de Filmes (iTunes Search API — gratuita, sem API Key)
+// Integração com API de Filmes (IMDb Suggest JSONP + Wikipedia PT-BR Sinopse)
+// Funciona 100% no navegador (file://, localhost e Netlify) sem erro de CORS!
 // ==========================================================================
-async function fetchItunesMovies(term, limit = 8) {
-  const cleanTerm = term.trim();
-  if (!cleanTerm) return [];
+function searchImdbJsonp(term) {
+  return new Promise((resolve, reject) => {
+    const slug = String(term || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40);
 
-  const queryBr = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=movie&country=br&lang=pt_br&limit=${limit}`;
-  let res = await fetch(queryBr);
-  let data = await res.json();
+    if (!slug) {
+      resolve([]);
+      return;
+    }
 
-  if (!data.results || data.results.length === 0) {
-    const queryUs = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTerm)}&media=movie&country=us&limit=${limit}`;
-    res = await fetch(queryUs);
-    data = await res.json();
+    const firstChar = slug[0];
+    const callbackName = `imdb$${slug}`;
+    const url = `https://sg.media-imdb.com/suggests/${firstChar}/${slug}.json`;
+
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try {
+        delete window[callbackName];
+      } catch (_) {
+        window[callbackName] = undefined;
+      }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Timeout na busca do IMDb'));
+    }, 9000);
+
+    window[callbackName] = (data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(Array.isArray(data?.d) ? data.d : []);
+    };
+
+    script.src = url;
+    script.async = true;
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error('Falha ao consultar API do IMDb'));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+// Busca sinopse em português na Wikipedia (CORS aberto com origin=*)
+async function fetchWikiSynopsisPt(title) {
+  try {
+    const searchUrl = `https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+      title + ' filme'
+    )}&srlimit=1&format=json&origin=*`;
+    const sRes = await fetch(searchUrl);
+    const sData = await sRes.json();
+    const first = sData?.query?.search?.[0];
+    if (!first) return '';
+
+    const extractUrl = `https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&pageids=${first.pageid}&format=json&origin=*`;
+    const eRes = await fetch(extractUrl);
+    const eData = await eRes.json();
+    const page = eData?.query?.pages?.[first.pageid];
+    const text = (page?.extract || '').trim();
+    if (!text) return '';
+    return text.length > 420 ? `${text.slice(0, 417).trim()}...` : text;
+  } catch (_) {
+    return '';
   }
+}
 
-  return (data.results || []).map((item) => {
-    const poster = item.artworkUrl100
-      ? item.artworkUrl100.replace('100x100bb', '600x600bb')
-      : createFallbackPoster(item.trackName);
-    const year = item.releaseDate ? String(item.releaseDate).slice(0, 4) : 'Natal';
-    const genre = item.primaryGenreName || 'Filme';
-    const isCartoon = /anim|kids|family|família|infantil/i.test(genre);
+async function fetchMoviesFromApi(term, limit = 6) {
+  const raw = await searchImdbJsonp(term);
+  const valid = raw
+    .filter((item) => item && typeof item.id === 'string' && item.id.startsWith('tt'))
+    .slice(0, limit);
+
+  return valid.map((item) => {
+    const rawImg = Array.isArray(item.i) ? item.i[0] : item.i?.imageUrl;
+    const poster = rawImg
+      ? rawImg.replace(/\._V1_\.jpg$/i, '._V1_UX600_.jpg')
+      : createFallbackPoster(item.l);
+    const year = item.y ? String(item.y) : 'Natal';
+    const typeLabel =
+      item.qid === 'tvSeries' || item.qid === 'tvMiniSeries'
+        ? 'Série'
+        : item.qid === 'tvSpecial'
+        ? 'Especial de TV'
+        : 'Filme';
+    const cast = item.s ? `Elenco: ${item.s}.` : '';
+    const isCartoon = /anim|disney|pixar|shrek|grinch|mickey|frozen|klaus|charlie brown/i.test(
+      `${item.l} ${item.s || ''}`
+    );
+
     return {
-      id: `itunes-${item.trackId}`,
-      title: item.trackName || 'Sem título',
+      id: `imdb-${item.id}`,
+      imdbId: item.id,
+      title: item.l || 'Sem título',
       year,
-      duration: formatDuration(item.trackTimeMillis),
-      genre,
-      rating: guessRating(item.trackName),
+      duration: typeLabel,
+      genre: isCartoon ? 'Animação • IMDb' : `${typeLabel} • IMDb`,
+      rating: guessRating(item.l),
       isCartoon,
-      synopsis:
-        item.longDescription ||
-        item.shortDescription ||
-        'Filme adicionado via busca da API para a maratona Natal M&M! Clique em Trailer no YouTube para conferir mais detalhes.',
+      synopsis: `${cast ? cast + ' ' : ''}Adicionado via busca ao vivo na API do IMDb para a Maratona Natal M&M!`,
       poster,
-      previewUrl: item.previewUrl || '',
+      previewUrl: '',
       watched: false,
       favorite: false,
       coupleRating: 0
@@ -463,69 +546,9 @@ async function fetchItunesMovies(term, limit = 8) {
   });
 }
 
-// Enriquecer capas e prévias dos filmes iniciais e desenhos recomendados em segundo plano
 async function hydrateDefaultPosters() {
-  let changed = false;
-
-  const hydrateItem = async (movie) => {
-    if (movie.poster && movie.poster.startsWith('http')) return;
-    try {
-      let results = await fetchItunesMovies(movie.apiQuery || movie.title, 2);
-      if ((!results || !results.length) && movie.apiQueryFallback) {
-        results = await fetchItunesMovies(movie.apiQueryFallback, 2);
-      }
-      if (results && results.length > 0) {
-        movie.poster = results[0].poster;
-        if (!movie.previewUrl && results[0].previewUrl) {
-          movie.previewUrl = results[0].previewUrl;
-        }
-        changed = true;
-      }
-    } catch (e) {
-      // Silencioso: fallback SVG continua funcionando
-    }
-  };
-
-  await Promise.all(state.movies.map(hydrateItem));
-
-  if (changed) {
-    saveState();
-    renderMovies();
-  }
-
-  // Enriquecer desenhos recomendados
-  let recChanged = false;
-  await Promise.all(
-    RECOMMENDED_CARTOONS.map(async (rec) => {
-      if (state.recommendedPosters[rec.id]) {
-        rec.poster = state.recommendedPosters[rec.id].poster;
-        rec.previewUrl = state.recommendedPosters[rec.id].previewUrl || '';
-        return;
-      }
-      try {
-        let results = await fetchItunesMovies(rec.apiQuery || rec.title, 2);
-        if ((!results || !results.length) && rec.apiQueryFallback) {
-          results = await fetchItunesMovies(rec.apiQueryFallback, 2);
-        }
-        if (results && results.length > 0) {
-          rec.poster = results[0].poster;
-          rec.previewUrl = results[0].previewUrl || '';
-          state.recommendedPosters[rec.id] = {
-            poster: rec.poster,
-            previewUrl: rec.previewUrl
-          };
-          recChanged = true;
-        }
-      } catch (e) {
-        // Fallback SVG
-      }
-    })
-  );
-
-  if (recChanged) {
-    saveState();
-    renderRecommendedCartoons();
-  }
+  // Os filmes e desenhos iniciais já possuem capas oficiais do IMDb pré-configuradas
+  saveState();
 }
 
 // ==========================================================================
@@ -729,7 +752,7 @@ function renderMovies() {
       return `
         <article class="movie-card" data-movie-id="${movie.id}" tabindex="0" role="button" aria-label="Abrir detalhes de ${movie.title}">
           <div class="movie-poster-wrap">
-            <img src="${posterSrc}" alt="Capa de ${movie.title}" loading="lazy" />
+            <img src="${posterSrc}" alt="Capa de ${movie.title}" loading="lazy" referrerpolicy="no-referrer" />
             <div class="poster-badges">
               <span class="rating-badge">⭐ ${movie.rating}</span>
               <div class="status-icons">
@@ -781,7 +804,7 @@ async function handleApiSearch(term) {
   statusEl.innerHTML = `<span>🔎 Buscando "<strong>${query}</strong>" na API de filmes...</span>`;
 
   try {
-    const results = await fetchItunesMovies(query, 6);
+    const results = await fetchMoviesFromApi(query, 6);
     if (!results.length) {
       statusEl.innerHTML = `
         <span>Nenhum filme encontrado para "<strong>${query}</strong>". Tente outro termo ou o nome em inglês.</span>
@@ -792,7 +815,7 @@ async function handleApiSearch(term) {
     }
 
     statusEl.innerHTML = `
-      <span>Encontramos <strong>${results.length}</strong> resultado(s) para "${query}":</span>
+      <span>Encontramos <strong>${results.length}</strong> resultado(s) no IMDb para "${query}":</span>
       <button type="button" class="chip" id="clear-api-results">Limpar</button>
     `;
     document.getElementById('clear-api-results')?.addEventListener('click', clearApiResults);
@@ -805,7 +828,7 @@ async function handleApiSearch(term) {
         );
         return `
           <div class="api-result-item">
-            <img src="${movie.poster}" alt="${movie.title}" class="api-result-poster" />
+            <img src="${movie.poster}" alt="${movie.title}" class="api-result-poster" referrerpolicy="no-referrer" />
             <div class="api-result-info">
               <h4>${movie.title}</h4>
               <p>${movie.year} • ${movie.duration} • ⭐ ${movie.rating}</p>
@@ -824,7 +847,7 @@ async function handleApiSearch(term) {
       .join('');
 
     resultsEl.querySelectorAll('[data-add-api-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const movie = results[Number(btn.dataset.addApiIdx)];
         if (!movie) return;
         addMovieToList(movie);
@@ -832,6 +855,16 @@ async function handleApiSearch(term) {
         btn.classList.remove('btn-primary');
         btn.classList.add('btn-secondary');
         btn.disabled = true;
+
+        // Enriquecer sinopse em PT-BR via Wikipedia em segundo plano
+        const ptSynopsis = await fetchWikiSynopsisPt(movie.title);
+        if (ptSynopsis) {
+          const saved = state.movies.find((m) => m.id === movie.id);
+          if (saved) {
+            saved.synopsis = ptSynopsis;
+            saveState();
+          }
+        }
       });
     });
   } catch (err) {
@@ -1092,7 +1125,7 @@ function renderRecommendedCartoons() {
     return `
       <article class="cartoon-card">
         <div class="cartoon-top">
-          <img src="${posterSrc}" alt="${rec.title}" class="cartoon-poster" loading="lazy" />
+          <img src="${posterSrc}" alt="${rec.title}" class="cartoon-poster" loading="lazy" referrerpolicy="no-referrer" />
           <div class="cartoon-info">
             <h4>${rec.title}</h4>
             <p class="cartoon-meta">${rec.year} • ${rec.duration} • ⭐ ${rec.rating}</p>
