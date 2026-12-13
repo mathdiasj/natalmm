@@ -943,7 +943,134 @@ async function fetchWikiSynopsisPt(title) {
   }
 }
 
+// Extrai título em português do Brasil do início do resumo da Wikipedia PT-BR
+function extractBrazilianTitle(wikiTitle, extract, wdLabelPt) {
+  const cleanWiki = String(wikiTitle || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  const txt = String(extract || '').trim();
+
+  // Caso 1: "... (bra: A Princesa e a Plebeia ..." ou "(BR: ..."
+  const brMatch = txt.match(/\((?:bra|br)\s*:\s*([^;)\n]+)/i);
+  if (brMatch && brMatch[1]) {
+    return brMatch[1].replace(/["'“”]/g, '').trim();
+  }
+
+  // Caso 2: "A Princesa e a Plebeia (em inglês: ..." ou "(no original..."
+  const leadMatch = txt.match(/^([^(\n]{2,75}?)\s*\((?:em inglês|no original|título original|bra|prt)/i);
+  if (leadMatch && leadMatch[1]) {
+    return leadMatch[1].replace(/["'“”]/g, '').trim();
+  }
+
+  return wdLabelPt || cleanWiki;
+}
+
+// Busca filmes em PORTUGUÊS via Wikipedia PT-BR + Wikidata + Capas oficiais do IMDb
+async function searchPortugueseMovies(term, limit = 6) {
+  const searchUrl = `https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+    term + ' filme'
+  )}&gsrlimit=8&prop=pageprops|extracts|pageimages&ppprop=wikibase_item&pithumbsize=500&exintro=1&explaintext=1&exchars=320&format=json&origin=*`;
+
+  const wRes = await fetch(searchUrl);
+  const wData = await wRes.json();
+  const pagesObj = wData?.query?.pages;
+  if (!pagesObj) return [];
+
+  const pages = Object.values(pagesObj)
+    .sort((a, b) => (a.index || 99) - (b.index || 99))
+    .filter((p) => p?.pageprops?.wikibase_item);
+
+  if (!pages.length) return [];
+
+  const qIds = pages.map((p) => p.pageprops.wikibase_item).slice(0, 8);
+  const wdUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+    qIds.join('|')
+  )}&props=labels|claims&languages=pt-br|pt|en&format=json&origin=*`;
+
+  const wdRes = await fetch(wdUrl);
+  const wdData = await wdRes.json();
+  const entities = wdData?.entities || {};
+
+  // Mantém apenas itens que têm ID do IMDb começando com "tt" (filmes, especiais e séries)
+  const moviePages = pages
+    .map((page) => {
+      const qid = page.pageprops.wikibase_item;
+      const ent = entities[qid];
+      const imdbId = ent?.claims?.P345?.[0]?.mainsnak?.datavalue?.value || '';
+      if (!imdbId || !imdbId.startsWith('tt')) return null;
+
+      const wdPt = ent?.labels?.['pt-br']?.value || ent?.labels?.pt?.value || '';
+      const pubTime = ent?.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time || '';
+      const yearMatch = pubTime.match(/(\d{4})/);
+      const year = yearMatch ? yearMatch[1] : '';
+      const ptTitle = extractBrazilianTitle(page.title, page.extract, wdPt);
+
+      return {
+        imdbId,
+        title: ptTitle,
+        year,
+        extract: (page.extract || '').trim(),
+        wikiThumb: page.thumbnail?.source || ''
+      };
+    })
+    .filter(Boolean)
+    .slice(0, limit);
+
+  if (!moviePages.length) return [];
+
+  // Puxa capas oficiais em alta resolução do IMDb pelo ID (tt...) em paralelo
+  const enriched = await Promise.all(
+    moviePages.map(async (mp) => {
+      let poster = mp.wikiThumb || createFallbackPoster(mp.title);
+      let year = mp.year || 'Natal';
+      let typeLabel = 'Filme';
+
+      try {
+        const imdbRows = await searchImdbJsonp(mp.imdbId);
+        const hit = imdbRows.find((r) => r.id === mp.imdbId) || imdbRows[0];
+        if (hit) {
+          const rawImg = Array.isArray(hit.i) ? hit.i[0] : hit.i?.imageUrl;
+          if (rawImg) poster = rawImg.replace(/\._V1_\.jpg$/i, '._V1_UX600_.jpg');
+          if (!mp.year && hit.y) year = String(hit.y);
+          if (hit.qid === 'tvSeries' || hit.qid === 'tvMiniSeries') typeLabel = 'Série';
+          else if (hit.qid === 'tvSpecial') typeLabel = 'Especial';
+        }
+      } catch (_) {}
+
+      const isCartoon = /anim|desenho|barbie|scooby|disney|pixar|shrek|grinch|mickey|frozen|klaus|charlie brown|garfield|tom e jerry/i.test(
+        `${mp.title} ${mp.extract}`
+      );
+
+      return {
+        id: `imdb-${mp.imdbId}`,
+        imdbId: mp.imdbId,
+        title: mp.title,
+        year,
+        duration: typeLabel,
+        genre: isCartoon ? 'Animação' : typeLabel,
+        rating: guessRating(mp.title),
+        isCartoon,
+        synopsis: mp.extract || 'Adicionado para a Maratona Natal M&M!',
+        poster,
+        previewUrl: '',
+        watched: false,
+        favorite: false,
+        coupleRating: 0
+      };
+    })
+  );
+
+  return enriched;
+}
+
 async function fetchMoviesFromApi(term, limit = 6) {
+  // 1. Tenta busca em Português (Wikipedia PT-BR + Wikidata + Capas oficiais)
+  try {
+    const ptResults = await searchPortugueseMovies(term, limit);
+    if (ptResults.length > 0) return ptResults;
+  } catch (err) {
+    console.warn('Busca PT-BR falhou, usando busca global:', err);
+  }
+
+  // 2. Fallback: busca direta por título original
   const raw = await searchImdbJsonp(term);
   const valid = raw
     .filter((item) => item && typeof item.id === 'string' && item.id.startsWith('tt'))
