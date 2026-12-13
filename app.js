@@ -146,13 +146,9 @@ const DEFAULT_MOVIES = [
     watched: false,
     favorite: false,
     coupleRating: 0
-  }
-];
-
-// Recomendações especiais de desenhos natalinos (com capas oficiais IMDb/Amazon)
-const RECOMMENDED_CARTOONS = [
+  },
   {
-    id: 'rec-klaus-2019',
+    id: 'klaus-2019',
     imdbId: 'tt4729430',
     title: 'Klaus',
     year: '2019',
@@ -161,12 +157,15 @@ const RECOMMENDED_CARTOONS = [
     rating: '8.2',
     isCartoon: true,
     synopsis:
-      'Um carteiro egoísta enviado para uma ilha gelada e dividida por brigas faz amizade com Klaus, um misterioso carpinteiro solitário que fabrica brinquedos. Uma das animações de Natal mais bonitas e elogiadas já feitas.',
+      'Um carteiro egoísta enviado para uma ilha gelada e dividida por brigas faz amizade com Klaus, um misterioso carpinteiro solitário que fabrica brinquedos. Uma das animações de Natal mais bonitas e premiadas já feitas.',
     poster: 'https://m.media-amazon.com/images/M/MV5BZDA4ODhlMzctNGRmYi00NmViLTkxZGYtZjRkNGQ5YzYwYWVlXkEyXkFqcGc@._V1_UX600_.jpg',
-    previewUrl: ''
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
   },
   {
-    id: 'rec-expresso-polar-2004',
+    id: 'expresso-polar-2004',
     imdbId: 'tt0338348',
     title: 'O Expresso Polar',
     year: '2004',
@@ -177,8 +176,66 @@ const RECOMMENDED_CARTOONS = [
     synopsis:
       'Na véspera de Natal, um menino que começa a duvidar da existência do Papai Noel embarca em um trem mágico rumo ao Polo Norte. Chocolate quente, neve e pura nostalgia natalina.',
     poster: 'https://m.media-amazon.com/images/M/MV5BMTM1NTU0NTE4MV5BMl5BanBnXkFtZTcwMTQ0MjEzMw@@._V1_UX600_.jpg',
-    previewUrl: ''
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
   },
+  {
+    id: 'esqueceram-de-mim-2-1992',
+    imdbId: 'tt0104431',
+    title: 'Esqueceram de Mim 2: Perdido em Nova York',
+    year: '1992',
+    duration: '2h 00min',
+    genre: 'Comédia • Clássico',
+    rating: '6.9',
+    isCartoon: false,
+    synopsis:
+      'Kevin se perde da família no aeroporto e embarca sozinho para Nova York no Natal! Com o cartão de crédito do pai, ele se hospeda em um hotel de luxo — até reencontrar os mesmos dois bandidos atrapalhados.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BOGEyYzRmNzYtYzJjZi00ZjhlLWJiNDktYzZhNTgxMzc1NThlXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'guardioes-2012',
+    imdbId: 'tt1446192',
+    title: 'A Origem dos Guardiões',
+    year: '2012',
+    duration: '1h 37min',
+    genre: 'Animação • Fantasia',
+    rating: '7.2',
+    isCartoon: true,
+    synopsis:
+      'Jack Frost se une ao Papai Noel, Coelhinho da Páscoa, Fada do Dente e Sandman para proteger a imaginação e os sonhos das crianças contra o temido Breu.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMTkzMjgwMDg1M15BMl5BanBnXkFtZTcwMTgzNTI1OA@@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  },
+  {
+    id: 'elf-2003',
+    imdbId: 'tt0319343',
+    title: 'Um Duende em Nova York',
+    year: '2003',
+    duration: '1h 37min',
+    genre: 'Comédia • Família',
+    rating: '7.1',
+    isCartoon: false,
+    synopsis:
+      'Criado como um duende no Polo Norte, Buddy descobre que é humano e viaja até Nova York para encontrar seu pai biológico, espalhando espírito natalino por onde passa.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BNDQ0ZWE2NzgtNGNhMC00MDIwLWI1MjUtYjYxZGRiM2UyYTQzXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: '',
+    watched: false,
+    favorite: false,
+    coupleRating: 0
+  }
+];
+
+// Recomendações especiais de desenhos natalinos extras (com capas oficiais IMDb/Amazon)
+const RECOMMENDED_CARTOONS = [
   {
     id: 'rec-mickey-2-2004',
     imdbId: 'tt0424279',
@@ -191,20 +248,6 @@ const RECOMMENDED_CARTOONS = [
     synopsis:
       'A continuação perfeita para assistir depois do primeiro! Cinco novas histórias divertidas e fofas com Mickey, Minnie, Donald, Margarida, Pateta e Pluto celebrando o Natal.',
     poster: 'https://m.media-amazon.com/images/M/MV5BMTVkZmEzZGYtZTllYy00NGNhLTlhZGQtNGM1MWY3ODQzNzZlXkEyXkFqcGc@._V1_UX600_.jpg',
-    previewUrl: ''
-  },
-  {
-    id: 'rec-guardioes-2012',
-    imdbId: 'tt1446192',
-    title: 'A Origem dos Guardiões',
-    year: '2012',
-    duration: '1h 37min',
-    genre: 'Animação • Fantasia',
-    rating: '7.2',
-    isCartoon: true,
-    synopsis:
-      'Jack Frost se une ao Papai Noel, Coelhinho da Páscoa, Fada do Dente e Sandman para proteger a imaginação e os sonhos das crianças contra o temido Breu.',
-    poster: 'https://m.media-amazon.com/images/M/MV5BMTkzMjgwMDg1M15BMl5BanBnXkFtZTcwMTgzNTI1OA@@._V1_UX600_.jpg',
     previewUrl: ''
   },
   {
@@ -233,6 +276,48 @@ const RECOMMENDED_CARTOONS = [
     synopsis:
       'Shrek só queria passar um Natal tranquilo no pântano com Fiona e os bebês, mas o Burro, o Gato de Botas e toda a turma invadem a casa para ensinar como se comemora o Natal de verdade.',
     poster: 'https://m.media-amazon.com/images/M/MV5BYzM4NzA2YzctNzBiNi00YjU0LWJkNjAtMzNjOWZkOGVmMDJiXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: ''
+  },
+  {
+    id: 'rec-era-do-gelo-2011',
+    imdbId: 'tt2100546',
+    title: 'A Era do Gelo: Especial de Natal',
+    year: '2011',
+    duration: '26min',
+    genre: 'Animação • Curta',
+    rating: '6.5',
+    isCartoon: true,
+    synopsis:
+      'Quando Sid acidentalmente quebra a pedra de Natal da família de Manny, ele parte com Crash, Eddie e Amora até o Polo Norte para pedir desculpas ao Papai Noel.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BOWE2NDFjZmItOGM3Mi00YjkyLTk1MGUtZWVkMDdiMjEwNzc1XkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: ''
+  },
+  {
+    id: 'rec-pooh-natal-2002',
+    imdbId: 'tt0324572',
+    title: 'O Natal do Ursinho Pooh',
+    year: '2002',
+    duration: '1h 05min',
+    genre: 'Animação • Fofo',
+    rating: '6.9',
+    isCartoon: true,
+    synopsis:
+      'Pooh, Leitão, Tigrão e Bisonho celebram o Natal e o Ano Novo no Bosque dos Cem Acres em uma animação super acolhedora e nostálgica.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMDVjZjFiZDAtMGRmZS00MzdkLTkwZTgtNWRjMjNkNTQxYTJkXkEyXkFqcGc@._V1_UX600_.jpg',
+    previewUrl: ''
+  },
+  {
+    id: 'rec-estrela-belem-2017',
+    imdbId: 'tt4587656',
+    title: 'A Estrela de Belém',
+    year: '2017',
+    duration: '1h 26min',
+    genre: 'Animação • Família',
+    rating: '6.3',
+    isCartoon: true,
+    synopsis:
+      'Um burrinho corajoso chamado Bo sonha com uma vida além do moinho da vila e acaba embarcando em uma aventura inesquecível com seus amigos animais seguindo uma estrela brilhante.',
+    poster: 'https://m.media-amazon.com/images/M/MV5BMTU4MDQ4NTM2N15BMl5BanBnXkFtZTgwNDM1NTIzMzI@._V1_UX600_.jpg',
     previewUrl: ''
   }
 ];
@@ -381,7 +466,7 @@ let deferredInstallPrompt = null;
 
 function normalizeState(rawObj) {
   const parsed = rawObj || {};
-  const movies = Array.isArray(parsed.movies) && parsed.movies.length
+  let movies = Array.isArray(parsed.movies) && parsed.movies.length
     ? parsed.movies.map((m) => {
         const def = DEFAULT_MOVIES.find((d) => d.id === m.id);
         const poster = def && (!m.poster || !m.poster.startsWith('http')) ? def.poster : m.poster;
@@ -395,7 +480,20 @@ function normalizeState(rawObj) {
       })
     : structuredClone(DEFAULT_MOVIES).map((m) => ({ ...m, himRating: 0, herRating: 0 }));
 
+  // Adiciona novos filmes da lista padrão se ainda não existirem (sem perder os que já foram marcados)
+  if (!parsed.catalogVersion || parsed.catalogVersion < 2) {
+    for (const def of DEFAULT_MOVIES) {
+      const exists = movies.some(
+        (m) => m.id === def.id || m.title.toLowerCase() === def.title.toLowerCase()
+      );
+      if (!exists) {
+        movies.push({ ...structuredClone(def), himRating: 0, herRating: 0 });
+      }
+    }
+  }
+
   return {
+    catalogVersion: 2,
     movies,
     courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : structuredClone(DEFAULT_MENU_COURSES),
     extras: Array.isArray(parsed.extras) ? parsed.extras : structuredClone(DEFAULT_MENU_EXTRAS),
@@ -871,7 +969,13 @@ function renderMovies() {
           <div class="movie-card-body">
             <h3 class="movie-card-title">${movie.title}</h3>
             <p class="movie-card-meta">${movie.year} • ${movie.duration}</p>
-            <span class="movie-card-tag">${movie.isCartoon ? '✨ Desenho / Animação' : '🎬 Filme'}</span>
+            <div class="movie-card-rate-cta">
+              <span class="rate-pill-btn ${(movie.himRating || movie.herRating) ? 'is-rated' : ''}">
+                ${(movie.himRating || movie.herRating)
+                  ? `💚 ${movie.himRating || '-'} • ❤️ ${movie.herRating || '-'}`
+                  : '⭐ Avaliar M vs M'}
+              </span>
+            </div>
           </div>
         </article>
       `;
