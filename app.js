@@ -2676,7 +2676,7 @@ function renderBingo() {
 // ==========================================================================
 function initPwaInstall() {
   if ('serviceWorker' in navigator && canUseCloudApi()) {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
       console.warn('SW registro falhou:', err);
     });
   }

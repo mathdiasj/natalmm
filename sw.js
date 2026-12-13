@@ -1,13 +1,13 @@
-const CACHE_NAME = 'natal-mm-pwa-v13';
+const CACHE_NAME = 'natal-mm-pwa-v14';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/app.js',
-  '/manifest.json',
-  '/img/pngwing.com.png',
-  '/img/Grinch-Clipart-edit-online.png',
-  '/img/AAAABX3CFI4lMWsQS7pbuGEFJPbnSukDBFL_Z-fmQuIRjeY-dV_B1aMPLoZw5l4qCS_DQJ1O-l5xvR-FxHa0KrHg6m8DQJmldUA-E-g.png'
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.json',
+  './img/pngwing.com.png',
+  './img/Grinch-Clipart-edit-online.png',
+  './img/AAAABX3CFI4lMWsQS7pbuGEFJPbnSukDBFL_Z-fmQuIRjeY-dV_B1aMPLoZw5l4qCS_DQJ1O-l5xvR-FxHa0KrHg6m8DQJmldUA-E-g.png'
 ];
 
 self.addEventListener('install', (event) => {
